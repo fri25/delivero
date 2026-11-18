@@ -73,7 +73,10 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       workbox: {
-        navigateFallback: '/offline.html',
+        // App shell: Workbox serves this file for EVERY navigation, online or
+        // not — it is not an "offline page". Offline, the cached SPA starts and
+        // shows its own banner (NetworkStatus).
+        navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
         // Emplettes is hidden in V1 (packages/config/perimetre-v1.ts): its
         // lazy chunks are unreachable, do not make every client download them.
