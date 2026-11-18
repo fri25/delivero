@@ -8,6 +8,8 @@ interface UpdateRestaurantInput {
   description?: string;
   /** Empty string removes the logo. */
   logoUrl?: string;
+  /** Empty string removes the cover photo. */
+  imageUrl?: string;
   horaires?: string;
   specialiteCuisine?: string;
   delaiMoyenMinutes?: number;

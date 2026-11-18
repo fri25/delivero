@@ -1,7 +1,7 @@
 import { apiFetch } from '@/api/client';
 import { useAuthStore } from '@/stores/auth-store';
 
-export type UsageMedia = 'plats' | 'logos';
+export type UsageMedia = 'plats' | 'logos' | 'couvertures';
 
 export interface MediasConfig {
   actif: boolean;

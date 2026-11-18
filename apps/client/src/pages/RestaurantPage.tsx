@@ -138,7 +138,7 @@ export function RestaurantPage() {
       <header className="space-y-4">
         <MediaFrame
           nom={restaurant.nom}
-          image={restaurant.imageUrl ?? getRestaurantImage(restaurant.nom)}
+          image={restaurant.imageUrl ? miniature(restaurant.imageUrl, 1200) : getRestaurantImage(restaurant.nom)}
           ratio="wide"
           priority
           className={cn('-mx-4 -mt-5 aspect-auto h-52 md:mx-0 md:mt-0 md:h-72 md:rounded-3xl', !ouvert && 'grayscale-[70%]')}

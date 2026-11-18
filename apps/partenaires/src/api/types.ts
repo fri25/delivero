@@ -15,6 +15,8 @@ export interface Restaurant {
   nom: string;
   type: 'restaurant' | 'commerce';
   logoUrl: string | null;
+  /** Cover photo shown to clients, null when none. */
+  imageUrl: string | null;
   description: string | null;
   specialiteCuisine?: string | null;
   delaiMoyenMinutes?: number | null;

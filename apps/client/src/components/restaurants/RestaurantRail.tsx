@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import type { RestaurantSummary } from '@/api/types';
 import { MediaFrame } from '@/components/restaurants/MediaFrame';
 import { getRestaurantImage } from '@/data/images';
+import { miniature } from '@/lib/medias';
 
 /**
  * Open restaurants, shared by the home hub and the Repas page: white cards
@@ -38,7 +39,7 @@ export function RestaurantRail({
             to={`/restaurants/${r.id}`}
             className="carte group w-64 shrink-0 snap-start overflow-hidden transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:w-auto"
           >
-            <MediaFrame nom={r.nom} image={r.imageUrl ?? getRestaurantImage(r.nom)} ratio="wide" />
+            <MediaFrame nom={r.nom} image={r.imageUrl ? miniature(r.imageUrl, 640) : getRestaurantImage(r.nom)} ratio="wide" />
             <div className="p-3">
               <div className="flex items-start justify-between gap-2">
                 <p className="line-clamp-1 font-bold">{r.nom}</p>

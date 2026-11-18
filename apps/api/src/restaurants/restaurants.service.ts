@@ -44,6 +44,7 @@ export class RestaurantsService {
         id: true,
         nom: true,
         logoUrl: true,
+        imageUrl: true,
         description: true,
         horaires: true,
         noteMoyenne: true,
@@ -77,6 +78,7 @@ export class RestaurantsService {
         id: true,
         nom: true,
         logoUrl: true,
+        imageUrl: true,
         description: true,
         horaires: true,
         adresse: true,
@@ -116,11 +118,16 @@ export class RestaurantsService {
     if (logoUrl) {
       this.medias.assertUrlsAutorisees([logoUrl], 'logos');
     }
+    const imageUrl = dto.imageUrl?.trim();
+    if (imageUrl) {
+      this.medias.assertUrlsAutorisees([imageUrl], 'couvertures');
+    }
     return this.prisma.partenaire.update({
       where: { id: partenaire.id },
       data: {
         ...dto,
         ...(dto.logoUrl !== undefined ? { logoUrl: logoUrl || null } : {}),
+        ...(dto.imageUrl !== undefined ? { imageUrl: imageUrl || null } : {}),
       },
     });
   }

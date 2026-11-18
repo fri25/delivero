@@ -235,6 +235,9 @@ model Partenaire {
   horaires            String?
   // Logo shown to clients; Cloudinary URL in the chapexpress/logos folder.
   logoUrl             String?        @map("logo_url")
+  // Cover photo shown to clients (catalogue card + restaurant page header);
+  // Cloudinary URL in the chapexpress/couvertures folder.
+  imageUrl            String?        @map("image_url")
   // Point de repère textuel obligatoire, coordonnées en complément (même
   // contrainte d'adressage approximatif que pour l'Adresse client) — requis
   // pour que le livreur sache où récupérer la commande.

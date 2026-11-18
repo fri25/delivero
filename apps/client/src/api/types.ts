@@ -27,8 +27,8 @@ export interface RestaurantSummary {
   delaiPreparationMin: number | null;
   /** Average dish price in FCFA (list only), null when no priced dish. */
   prixMoyen: number | null;
-  /** Pas encore renvoyée par l'API — champ prévu pour de vraies photos partenaires. */
-  imageUrl?: string | null;
+  /** Cover photo uploaded by the restaurant (Cloudinary), null when none. */
+  imageUrl: string | null;
 }
 
 export interface Plat {

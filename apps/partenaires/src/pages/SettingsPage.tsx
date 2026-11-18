@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { TYPES_CUISINE } from '@delivero/config/types-cuisine';
-import { Camera, Loader2, Store, X } from 'lucide-react';
+import { Camera, ImageIcon, Loader2, Store, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,6 +19,10 @@ function SettingsForm({ restaurant }: { restaurant: Restaurant }) {
   const [logoUrl, setLogoUrl] = useState<string | null>(restaurant.logoUrl);
   const [envoiLogo, setEnvoiLogo] = useState(false);
   const inputLogo = useRef<HTMLInputElement>(null);
+  const [imageUrl, setImageUrl] = useState<string | null>(restaurant.imageUrl);
+  const [envoiImage, setEnvoiImage] = useState(false);
+  const inputImage = useRef<HTMLInputElement>(null);
+  const envoiEnCours = envoiLogo || envoiImage;
   const [description, setDescription] = useState(restaurant.description ?? '');
   const [horaires, setHoraires] = useState(restaurant.horaires ?? '');
   const [specialiteCuisine, setSpecialiteCuisine] = useState(restaurant.specialiteCuisine ?? '');
@@ -40,19 +44,33 @@ function SettingsForm({ restaurant }: { restaurant: Restaurant }) {
     }
   };
 
+  const handleImage = async (fichier: File) => {
+    setEnvoiImage(true);
+    try {
+      setImageUrl(await envoyerPhoto(fichier, 'couvertures'));
+      toast.success('Photo prête. Enregistrez pour la publier.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Envoi de la photo impossible.');
+    } finally {
+      setEnvoiImage(false);
+      if (inputImage.current) inputImage.current.value = '';
+    }
+  };
+
   return (
     <form
       className="carte space-y-5 p-5 sm:p-6"
       onSubmit={(event) => {
         event.preventDefault();
-        if (envoiLogo) {
-          toast.error('Veuillez patienter pendant l’envoi du logo.');
+        if (envoiEnCours) {
+          toast.error('Veuillez patienter pendant l’envoi de la photo.');
           return;
         }
         updateRestaurant.mutate(
           {
             nom: nom.trim(),
             logoUrl: logoUrl ?? '',
+            imageUrl: imageUrl ?? '',
             description: description.trim() || undefined,
             horaires: horaires.trim() || undefined,
             specialiteCuisine: specialiteCuisine.trim() || undefined,
@@ -70,6 +88,67 @@ function SettingsForm({ restaurant }: { restaurant: Restaurant }) {
       <div className="border-b border-border/60 pb-3">
         <h2 className="text-lg font-bold">Profil de l'établissement</h2>
         <p className="text-xs text-muted-foreground">Ces informations sont visibles par les clients sur l'application.</p>
+      </div>
+
+      <div className="space-y-2">
+        <Label className="text-xs font-semibold">Photo de couverture</Label>
+        <input
+          ref={inputImage}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(event) => {
+            const fichier = event.target.files?.[0];
+            if (fichier) void handleImage(fichier);
+          }}
+        />
+        <div className="relative aspect-[3/2] w-full max-w-sm overflow-hidden rounded-xl bg-muted">
+          {imageUrl ? (
+            <img
+              src={miniature(imageUrl, 640)}
+              alt="Photo de couverture du restaurant"
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-muted-foreground">
+              <ImageIcon className="size-8" aria-hidden="true" />
+              <span className="text-xs">Aucune photo</span>
+            </div>
+          )}
+          {imageUrl && !envoiImage && (
+            <button
+              type="button"
+              onClick={() => setImageUrl(null)}
+              className="absolute right-2 top-2 rounded-full bg-foreground p-1 text-background hover:opacity-90"
+              title="Retirer la photo"
+            >
+              <X className="size-3.5" />
+            </button>
+          )}
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={envoiImage}
+          onClick={() => inputImage.current?.click()}
+          className="flex h-10 items-center gap-2 rounded-xl text-xs font-medium"
+        >
+          {envoiImage ? (
+            <>
+              <Loader2 className="size-4 animate-spin text-primary" />
+              Optimisation et envoi...
+            </>
+          ) : (
+            <>
+              <Camera className="size-4" />
+              {imageUrl ? 'Changer la photo' : 'Ajouter une photo'}
+            </>
+          )}
+        </Button>
+        <p className="text-xs text-muted-foreground">
+          Photo de votre restaurant ou d'un plat phare, au format paysage. Elle s'affiche en grand chez les clients.
+        </p>
       </div>
 
       <div className="space-y-2">
@@ -223,7 +302,7 @@ function SettingsForm({ restaurant }: { restaurant: Restaurant }) {
       <div className="pt-2 border-t border-border/60">
         <Button
           type="submit"
-          disabled={updateRestaurant.isPending || envoiLogo}
+          disabled={updateRestaurant.isPending || envoiEnCours}
           className="h-12 rounded-xl px-6 text-base font-bold"
         >
           {updateRestaurant.isPending ? 'Enregistrement en cours...' : 'Enregistrer les modifications'}

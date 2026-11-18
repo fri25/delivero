@@ -14,7 +14,7 @@ export function RestaurantCard({
   restaurant: RestaurantSummary;
   priority?: boolean;
 }) {
-  const image = restaurant.imageUrl ?? getRestaurantImage(restaurant.nom);
+  const image = restaurant.imageUrl ? miniature(restaurant.imageUrl, 640) : getRestaurantImage(restaurant.nom);
   const ouvert = restaurant.statutOuverture;
   const delai = restaurant.delaiPreparationMin ?? restaurant.delaiMoyenMinutes ?? 25;
   const cuisine = restaurant.typesCuisine?.length

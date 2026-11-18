@@ -41,6 +41,11 @@ export class UpdateRestaurantDto {
   @IsString()
   logoUrl?: string;
 
+  /** Cloudinary URL of the cover photo; empty string removes it. */
+  @IsOptional()
+  @IsString()
+  imageUrl?: string;
+
   @IsOptional()
   @IsString()
   adresse?: string;
