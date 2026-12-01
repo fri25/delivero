@@ -75,7 +75,7 @@ export function PlatCard({
           ) : (
             <button
               type="button"
-              className="flex h-9 cursor-pointer items-center gap-1 rounded-full bg-card px-3.5 text-sm font-bold text-primary shadow-md hover:bg-accent"
+              className="flex h-9 cursor-pointer items-center gap-1 rounded-full bg-primary px-3.5 text-sm font-bold text-primary-foreground shadow-[0_4px_12px_rgb(20_80_216/0.35)] hover:bg-primary/90"
               aria-label={`Ajouter ${plat.nom} au panier`}
               onClick={() => onAjouter(plat)}
             >

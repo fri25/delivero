@@ -16,14 +16,20 @@ import {
   filtresActifs,
   type FiltresCatalogue,
 } from '@/lib/filtres-catalogue';
-import type { TypeCuisine } from '@delivero/config/types-cuisine';
+import { TYPES_CUISINE, type TypeCuisine } from '@delivero/config/types-cuisine';
 
 export function RepasHomePage() {
   // Prefilled by the home search box (/repas?q=…).
   const [searchParams] = useSearchParams();
   const [search, setSearch] = useState(() => searchParams.get('q') ?? '');
   const [suggestionsOpen, setSuggestionsOpen] = useState(false);
-  const [filtres, setFiltres] = useState<FiltresCatalogue>(FILTRES_VIDES);
+  // Prefilled by the home cuisine circles (/repas?cuisine=…).
+  const [filtres, setFiltres] = useState<FiltresCatalogue>(() => {
+    const cuisine = searchParams.get('cuisine');
+    return TYPES_CUISINE.includes(cuisine as TypeCuisine)
+      ? { ...FILTRES_VIDES, cuisine: cuisine as TypeCuisine }
+      : FILTRES_VIDES;
+  });
 
   // Source de suggestions : le catalogue complet chargé une fois
   const { data: allRestaurants } = useRestaurants();

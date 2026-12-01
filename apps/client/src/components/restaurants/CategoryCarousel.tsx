@@ -12,7 +12,7 @@ const LABELS: Record<TypeCuisine, string> = {
   Pâtisserie: 'Pâtisserie',
 };
 
-/** Cuisine picker: a scrolling row of pills, the active one filled in ink. */
+/** Cuisine picker: a scrolling row of pills, the active one filled in blue. */
 export function CategoryCarousel({
   activeCuisine,
   onSelectCuisine,
@@ -37,7 +37,7 @@ export function CategoryCarousel({
             onClick={() => onSelectCuisine(actif && cle !== null ? null : cle)}
             className={cn(
               'h-10 shrink-0 cursor-pointer rounded-full px-4 text-sm font-semibold whitespace-nowrap',
-              actif ? 'bg-foreground text-background' : 'bg-card text-foreground shadow-(--shadow-carte) hover:bg-accent',
+              actif ? 'bg-primary text-primary-foreground' : 'bg-card text-foreground shadow-(--shadow-carte) hover:bg-accent',
             )}
           >
             {label}

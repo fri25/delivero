@@ -10,6 +10,8 @@
  * du catalogue.
  */
 
+import type { TypeCuisine } from '@delivero/config/types-cuisine';
+
 type Shape = 'square' | 'wide';
 
 const rawModules = import.meta.glob('../assets/demo/optimized/*.webp', {
@@ -167,4 +169,20 @@ export function getPlatImage(nom: string): ImageVariant | undefined {
  */
 export function getServiceImage(service: 'repas' | 'colis' | 'courses-express'): DemoImage {
   return IMAGES[service === 'repas' ? 'poisson-braise' : service] ?? {};
+}
+
+/** Cuisine type → square photo for the home cuisine circles (demo photos). */
+const CUISINE_IMAGE: Record<TypeCuisine, string> = {
+  'Cuisine locale': 'amiwo',
+  Grillades: 'poisson-braise',
+  'Fast-food': 'frite',
+  Pizza: 'pizza',
+  'Sandwichs & chawarma': 'schawarma',
+  'Petit-déjeuner': 'image',
+  'Café & boissons': 'cafe-moringa',
+  Pâtisserie: 'gateau',
+};
+
+export function getCuisineImage(cuisine: TypeCuisine): ImageVariant | undefined {
+  return IMAGES[CUISINE_IMAGE[cuisine]]?.square;
 }

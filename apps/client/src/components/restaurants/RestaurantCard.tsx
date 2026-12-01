@@ -1,4 +1,4 @@
-import { Star } from 'lucide-react';
+import { Clock, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { MediaFrame } from '@/components/restaurants/MediaFrame';
 import { getRestaurantImage } from '@/data/images';
@@ -7,12 +7,18 @@ import { formatPrixFcfa } from '@/lib/format';
 import { miniature } from '@/lib/medias';
 import { cn } from '@/lib/utils';
 
+/**
+ * Restaurant card: cover photo with the open/closed badge, round logo
+ * overlapping the photo, then name, rating, preparation time and price.
+ */
 export function RestaurantCard({
   restaurant,
   priority = false,
+  className,
 }: {
   restaurant: RestaurantSummary;
   priority?: boolean;
+  className?: string;
 }) {
   const image = restaurant.imageUrl ? miniature(restaurant.imageUrl, 640) : getRestaurantImage(restaurant.nom);
   const ouvert = restaurant.statutOuverture;
@@ -24,50 +30,68 @@ export function RestaurantCard({
   return (
     <Link
       to={`/restaurants/${restaurant.id}`}
-      className="carte group block overflow-hidden transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      className={cn(
+        'carte group block overflow-hidden rounded-3xl transition-[box-shadow,translate] duration-(--duration-fast) hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+        className,
+      )}
     >
       <article>
-        <MediaFrame
-          nom={restaurant.nom}
-          image={image}
-          ratio="wide"
-          priority={priority}
-          className={cn(!ouvert && 'grayscale-[70%]')}
-        >
-          {!ouvert && (
-            <span className="absolute top-3 left-3 z-10 rounded-full bg-foreground px-2.5 py-1 text-xs font-bold text-background">
-              Fermé
+        <div className="relative">
+          <MediaFrame
+            nom={restaurant.nom}
+            image={image}
+            ratio="wide"
+            priority={priority}
+            className={cn(!ouvert && 'grayscale')}
+          >
+            {!ouvert && (
+              <span className="absolute inset-0 z-10 grid place-items-center bg-[#0b1a33]/45 text-[15px] font-bold text-white">
+                Fermé pour l’instant
+              </span>
+            )}
+            <span
+              className={cn(
+                'absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold',
+                ouvert ? 'bg-white text-primary' : 'bg-white/90 text-muted-foreground',
+              )}
+            >
+              {ouvert && <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />}
+              {ouvert ? 'Ouvert' : 'Fermé'}
             </span>
-          )}
+          </MediaFrame>
           {restaurant.logoUrl && (
             <img
-              src={miniature(restaurant.logoUrl, 96)}
+              src={miniature(restaurant.logoUrl, 112)}
               alt=""
               loading="lazy"
-              className="absolute bottom-3 left-3 z-10 size-11 rounded-lg bg-white object-contain ring-2 ring-white"
+              className="absolute -bottom-6 left-4 z-10 size-13 rounded-full bg-white object-contain ring-3 ring-white shadow-md"
             />
           )}
-        </MediaFrame>
+        </div>
 
-        <div className="p-3.5">
-          <div className="flex items-baseline justify-between gap-3">
-            <h3 className="line-clamp-1 text-[17px] font-bold">{restaurant.nom}</h3>
+        <div className={cn('px-4 pb-4', restaurant.logoUrl ? 'pt-8' : 'pt-3.5')}>
+          <h3 className={cn('line-clamp-1 text-[17px] font-extrabold', ouvert ? 'text-primary' : 'text-muted-foreground')}>
+            {restaurant.nom}
+          </h3>
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-muted-foreground">
             {restaurant.noteMoyenne && (
-              <span className="inline-flex shrink-0 items-center gap-1 text-sm font-bold tabular-nums">
-                <Star className="size-3.5 fill-current" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1 font-bold text-foreground tabular-nums">
+                <Star className="size-3.5 fill-[#f5a524] text-[#f5a524]" aria-hidden="true" />
                 {restaurant.noteMoyenne}
               </span>
             )}
-          </div>
-          <p className="line-clamp-1 text-sm text-muted-foreground">
-            {[
-              cuisine,
-              ouvert && `${delai} min`,
-              restaurant.prixMoyen != null && `plat dès ${formatPrixFcfa(Math.round(restaurant.prixMoyen / 50) * 50)}`,
-            ]
-              .filter(Boolean)
-              .join(' · ') || restaurant.description}
+            {ouvert && (
+              <span className="inline-flex items-center gap-1">
+                <Clock className="size-3.5" aria-hidden="true" />≈ {delai} min
+              </span>
+            )}
+            {restaurant.prixMoyen != null && (
+              <span>plat dès {formatPrixFcfa(Math.round(restaurant.prixMoyen / 50) * 50)}</span>
+            )}
           </p>
+          {(cuisine || restaurant.description) && (
+            <p className="mt-1 line-clamp-1 text-[13px] text-muted-foreground">{cuisine || restaurant.description}</p>
+          )}
         </div>
       </article>
     </Link>

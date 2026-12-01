@@ -7,12 +7,15 @@ import { useCartStore } from '@/stores/cart-store';
 const ONGLETS: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
   { to: '/', label: 'Accueil', icon: Home, end: true },
   { to: '/repas', label: 'Repas', icon: UtensilsCrossed },
-  { to: '/commandes', label: 'Commandes', icon: History },
   { to: '/panier', label: 'Panier', icon: ShoppingCart },
+  { to: '/commandes', label: 'Commandes', icon: History },
   { to: '/compte', label: 'Compte', icon: UserRound },
 ];
 
-/** Mobile bottom tab bar: active tab marked by a blue top rule, cart count in red. */
+/**
+ * Mobile bottom tab bar: white sheet with rounded top corners, active tab
+ * marked by a short blue rule on top, cart count in red.
+ */
 export function BottomNav() {
   const { pathname } = useLocation();
   const itemCount = useCartStore((state) => state.items.reduce((total, item) => total + item.quantite, 0));
@@ -22,7 +25,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navigation principale"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 rounded-t-[20px] border-t border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgb(11_26_51/0.08)] md:hidden"
     >
       <ul className="mx-auto grid max-w-md grid-cols-5">
         {ONGLETS.map(({ to, label, icon: Icon, end }) => (
@@ -32,15 +35,18 @@ export function BottomNav() {
               end={end}
               className={({ isActive }) =>
                 cn(
-                  '-mt-px flex min-h-14 flex-col items-center justify-center gap-0.5 border-t-2 text-[11px]',
-                  isActive ? 'border-primary font-bold text-primary' : 'border-transparent font-medium text-muted-foreground',
+                  'relative flex min-h-15 flex-col items-center justify-center gap-0.5 text-[11px]',
+                  isActive ? 'font-bold text-primary' : 'font-semibold text-muted-foreground',
                 )
               }
             >
               {({ isActive }) => (
                 <>
+                  {isActive && (
+                    <span className="absolute top-0 h-[3px] w-7 rounded-b-full bg-primary" aria-hidden="true" />
+                  )}
                   <span className="relative">
-                    <Icon className="size-5.5" strokeWidth={isActive ? 2 : 1.75} aria-hidden="true" />
+                    <Icon className="size-5.5" strokeWidth={isActive ? 2.25 : 1.75} aria-hidden="true" />
                     {to === '/panier' && itemCount > 0 && (
                       <span className="absolute -top-1.5 -right-2.5 h-4 min-w-4 rounded-lg bg-brand-red px-1 text-center text-[11px] leading-4 font-bold text-white tabular-nums">
                         {itemCount}

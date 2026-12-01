@@ -135,7 +135,7 @@ export function RestaurantPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 lg:max-w-6xl">
-      <header className="space-y-4">
+      <header>
         <MediaFrame
           nom={restaurant.nom}
           image={restaurant.imageUrl ? miniature(restaurant.imageUrl, 1200) : getRestaurantImage(restaurant.nom)}
@@ -144,40 +144,46 @@ export function RestaurantPage() {
           className={cn('-mx-4 -mt-5 aspect-auto h-52 md:mx-0 md:mt-0 md:h-72 md:rounded-3xl', !ouvert && 'grayscale-[70%]')}
         />
 
-        <div className="flex items-center gap-3">
-          {restaurant.logoUrl && (
-            <img
-              src={miniature(restaurant.logoUrl, 160)}
-              alt=""
-              className="size-14 shrink-0 rounded-lg bg-white object-contain ring-1 ring-border"
-            />
-          )}
-          <div className="min-w-0">
-            <h1 className="titre-page">
-              {restaurant.nom}
-            </h1>
-            <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-              <span className={cn('inline-flex items-center gap-1.5 font-semibold', ouvert ? 'text-foreground' : 'text-muted-foreground')}>
-                <span className={cn('size-2 rounded-full', ouvert ? 'bg-primary' : 'bg-[#8a93a3]')} aria-hidden="true" />
-                {ouvert ? 'Ouvert' : 'Fermé'}
-              </span>
-              {restaurant.typesCuisine?.length ? <span>· {restaurant.typesCuisine.join(', ')}</span> : null}
-            </p>
-          </div>
-        </div>
-
-        {restaurant.description && (
-          <p className="line-clamp-3 max-w-2xl text-[15px] text-muted-foreground">{restaurant.description}</p>
-        )}
-
-        <dl className="flex flex-wrap gap-2">
-          {reperes.map(({ terme, valeur }) => (
-            <div key={terme} className="carte min-w-28 px-3.5 py-2.5">
-              <dt className="text-xs text-muted-foreground">{terme}</dt>
-              <dd className="text-[15px] font-bold tabular-nums">{valeur}</dd>
+        {/* Identity card laid over the bottom of the cover photo. */}
+        <div className="carte relative z-10 mx-auto -mt-10 space-y-3 rounded-3xl p-4 shadow-md sm:p-5 md:-mt-14 md:max-w-[calc(100%-3rem)]">
+          <div className="flex items-center gap-3">
+            {restaurant.logoUrl && (
+              <img
+                src={miniature(restaurant.logoUrl, 160)}
+                alt=""
+                className="size-14 shrink-0 rounded-full bg-white object-contain ring-3 ring-white shadow-md"
+              />
+            )}
+            <div className="min-w-0 flex-1">
+              <h1 className="titre-page">{restaurant.nom}</h1>
+              {restaurant.typesCuisine?.length ? (
+                <p className="mt-0.5 truncate text-sm text-muted-foreground">{restaurant.typesCuisine.join(', ')}</p>
+              ) : null}
             </div>
-          ))}
-        </dl>
+            <span
+              className={cn(
+                'inline-flex shrink-0 items-center gap-1.5 self-start rounded-full px-2.5 py-1 text-xs font-bold',
+                ouvert ? 'bg-accent text-primary' : 'bg-muted text-muted-foreground',
+              )}
+            >
+              {ouvert && <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />}
+              {ouvert ? 'Ouvert' : 'Fermé'}
+            </span>
+          </div>
+
+          {restaurant.description && (
+            <p className="line-clamp-3 max-w-2xl text-[15px] text-muted-foreground">{restaurant.description}</p>
+          )}
+
+          <dl className="flex flex-wrap gap-2 border-t border-dashed border-border pt-3">
+            {reperes.map(({ terme, valeur }) => (
+              <div key={terme} className="min-w-28 rounded-xl bg-background px-3.5 py-2">
+                <dt className="text-xs text-muted-foreground">{terme}</dt>
+                <dd className="text-[15px] font-bold tabular-nums">{valeur}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </header>
 
       {!ouvert && (
@@ -201,7 +207,7 @@ export function RestaurantPage() {
                 aria-current={active ? 'true' : undefined}
                 className={cn(
                   'flex h-10 shrink-0 items-center rounded-full px-4 text-sm font-semibold whitespace-nowrap',
-                  active ? 'bg-foreground text-background' : 'bg-card text-foreground shadow-(--shadow-carte) hover:bg-accent',
+                  active ? 'bg-primary text-primary-foreground' : 'bg-card text-foreground shadow-(--shadow-carte) hover:bg-accent',
                 )}
               >
                 {categorie}

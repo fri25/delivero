@@ -56,17 +56,17 @@ export function BarrePanier({ items }: { items: CartItem[] }) {
       </aside>
 
       <div className="h-20 lg:hidden" aria-hidden="true" />
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
-        <Link
-          to="/panier"
-          className="mx-auto flex h-12 max-w-lg items-center justify-between gap-3 rounded-xl bg-primary px-4 text-primary-foreground"
-        >
-          <span className="text-[15px] font-bold">
-            Voir le panier · {nombre} article{nombre > 1 ? 's' : ''}
-          </span>
-          <span className="text-[15px] font-bold tabular-nums">{formatPrixFcfa(sousTotal)}</span>
-        </Link>
-      </div>
+      <Link
+        to="/panier"
+        aria-label={`Voir le panier, ${nombre} article${nombre > 1 ? 's' : ''}`}
+        className="fade-in-0 slide-in-from-bottom-4 animate-in fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-lg items-center gap-3 rounded-2xl bg-primary px-3.5 py-2.5 text-primary-foreground shadow-[0_10px_30px_rgb(10_42_102/0.45)] duration-(--duration-fast) lg:hidden"
+      >
+        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-sm font-extrabold text-primary tabular-nums">
+          {nombre}
+        </span>
+        <span className="flex-1 text-[15px] font-bold">Voir le panier</span>
+        <span className="text-[15px] font-bold tabular-nums">{formatPrixFcfa(sousTotal)}</span>
+      </Link>
     </>
   );
 }

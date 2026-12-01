@@ -18,7 +18,7 @@ export function FilterChip({
       className={cn(
         'inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors',
         actif
-          ? 'border-foreground bg-foreground text-background'
+          ? 'border-primary bg-primary text-primary-foreground'
           : 'border-border bg-card text-foreground hover:border-foreground/30',
       )}
     >
