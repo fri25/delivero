@@ -67,6 +67,12 @@ describe('bilan', () => {
     expect(bilan(commandes, joursGlissants(30, MAINTENANT)).chiffreAffaires).toBe(13500);
     expect(bilan([], joursGlissants(7, MAINTENANT)).panierMoyen).toBeNull();
   });
+
+  it('takes off a promo code paid by the restaurant', () => {
+    const avecPromo = commande('livree', '2026-10-13T08:00:00Z', '3000', [['riz', 2, '1500']]);
+    (avecPromo.commande as { reductionPartenaire?: string }).reductionPartenaire = '300';
+    expect(bilan([avecPromo], joursGlissants(1, MAINTENANT)).chiffreAffaires).toBe(2700);
+  });
 });
 
 describe('evolution', () => {

@@ -132,17 +132,6 @@ export class NotificationsService implements OnModuleInit {
     }
   }
 
-  /** Right after a guest order: the link is the only way back to it. */
-  commandeInviteCreee(
-    contact: string | { telephone?: string | null; email?: string | null },
-    commandeId: string,
-  ) {
-    this.envoyerInviteEnArrierePlan(contact, commandeId, {
-      titre: 'Commande enregistrée',
-      message: 'Payez et suivez votre commande ici',
-    });
-  }
-
   paiementRecuInvite(
     contact: string | { telephone?: string | null; email?: string | null },
     commandeId: string,

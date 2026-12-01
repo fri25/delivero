@@ -8,6 +8,8 @@ interface CreateCommandeRepasInput {
   partenaireId: string;
   adresseId: string;
   modePaiement: ModePaiement;
+  /** F-ADM-11: checked and priced by the server. */
+  codePromo?: string;
   lignes: { platId: string; quantite: number; instructions?: string }[];
 }
 

@@ -20,6 +20,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { PaiementsModule } from './paiements/paiements.module';
 import { PortefeuilleModule } from './portefeuille/portefeuille.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { PromotionsModule } from './promotions/promotions.module';
 import { QuartiersModule } from './quartiers/quartiers.module';
 import { RealtimeModule } from './realtime/realtime.module';
 import { RestaurantsModule } from './restaurants/restaurants.module';
@@ -39,6 +40,7 @@ import { ZonesModule } from './zones/zones.module';
     PerimetreV1Module,
     PrismaModule,
     QuartiersModule,
+    PromotionsModule,
     PortefeuilleModule,
     RealtimeModule,
     NotificationsModule,

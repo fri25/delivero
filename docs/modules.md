@@ -42,7 +42,12 @@ Repas → Colis → Emplettes → Courses express) :
       son compte. **Envoi réel non branché** : la messagerie écrit les codes
       dans les logs de l'API tant qu'aucun fournisseur WhatsApp/SMS n'est
       choisi — voir F-CLI-09)*
-- [x] F-CLI-02 — Commande en mode invité — *(fait le 06/10 pour Repas, Colis et
+- [ ] F-CLI-02 — Commande en mode invité — **retirée de l'app client le 01/12
+      (décision utilisateur)** : les formulaires Repas, Colis et Courses express
+      exigent désormais une connexion (`ConnexionRequise`), et les routes de
+      création `POST /invite/commandes/*` sont supprimées de l'API. Seul le
+      suivi par lien `/suivi/<jeton>` (suivre, payer, annuler, noter) reste en
+      place pour les commandes invité déjà passées. Historique : *(fait le 06/10 pour Repas, Colis et
       Courses express — Emplettes masqué : `POST /invite/commandes/*`, nom +
       téléphone + point de repère saisis sur place (`Adresse.userId` nul),
       paiement à la commande comme pour un compte. L'invité reçoit un lien
@@ -435,7 +440,11 @@ Compte de démo : `+22900000004` / `demo12345` (rôle `admin_dispatcher`, voir
       masquer/réactiver) qui fixe désormais les prix Repas / Colis / Courses ;
       les tarifs par zone ne servent plus qu'à Emplettes. La saisie manuelle
       demande le quartier)*
-- [ ] F-ADM-11 — Gestion des promotions (codes promo, réductions, livraison offerte)
+- [x] F-ADM-11 — Gestion des promotions (codes promo, réductions, livraison offerte)
+      — *(fait le 01/12 : page « Codes promo » du back-office (création,
+      désactivation), champ « Code promo » dans le panier Repas et les
+      formulaires Colis / Courses express. Règles : RG-17. Pourcentage ou
+      livraison offerte ; payé par ChapExpress ou par un restaurant)*
 - [ ] F-ADM-12 — Rapprochement de caisse (avances, encaissements espèces,
       contre-remboursements) — *(partiel, ajouté le 30/08 : page "Caisse"
       listant les clôtures déclarées par les livreurs, avec un bouton "Marquer

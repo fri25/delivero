@@ -23,6 +23,7 @@ import {
   depuisHistoriqueLivreur,
   HISTORIQUE_LIVREUR_MAX,
 } from '../livreurs/periode-livreur';
+import { PromotionsService } from '../promotions/promotions.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { AlertesLivreursService } from '../notifications/alertes-livreurs.service';
 import { tarifQuartier } from '../quartiers/tarification';
@@ -111,6 +112,7 @@ export class CommandesRepasService {
     private readonly notifications: NotificationsService,
     private readonly perimetre: PerimetreV1Service,
     private readonly alertesLivreurs: AlertesLivreursService,
+    private readonly promotions: PromotionsService,
   ) {}
 
   // F-CLI-05 : notifie le client d'un changement de statut, pour remplacer
@@ -205,7 +207,18 @@ export class CommandesRepasService {
       Number(adresse.quartierTarifaire.fraisLivraison),
     );
     const commission = Math.round((sousTotal + fraisLivraison) * 0.15);
-    const montantTotal = sousTotal + fraisLivraison + commission;
+    // Promo code (F-ADM-11): taken off the total; the breakdown above stays
+    // the undiscounted one, the discount is its own line.
+    const promo = dto.codePromo?.trim()
+      ? await this.promotions.appliquer(dto.codePromo, {
+          typeService: TypeService.repas,
+          partenaireId: partenaire.id,
+          base: sousTotal,
+          fraisLivraison,
+        })
+      : null;
+    const montantTotal =
+      sousTotal + fraisLivraison + commission - (promo?.montantReduction ?? 0);
 
     const commandeRepas = await this.prisma.$transaction(async (tx) => {
       const commande = await tx.commande.create({
@@ -217,6 +230,7 @@ export class CommandesRepasService {
           fraisLivraison,
           commission,
           montantTotal,
+          ...promo,
         },
       });
 

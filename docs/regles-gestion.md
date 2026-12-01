@@ -279,3 +279,27 @@ Le livreur et le dispatcher disposent d'un droit de refus sur toute demande jug�
 illicite ou hors périmètre : objet interdit au transport (Colis), commission
 suspecte (Courses express), usage détourné. Ce droit s'appuie sur une description
 obligatoire de la demande et sur les CGU, avec traçabilité complète des refus.
+
+## RG-17 — Codes promo (F-ADM-11)
+
+**✅ Décidé le 01/12/2026 (utilisateur)** — Codes créés et désactivés par
+l'administrateur depuis le back-office (page « Codes promo »), saisis par le
+client au moment de commander (Repas, Colis, Courses express).
+
+- **Types** : pourcentage (plafond en FCFA facultatif) ou livraison offerte.
+- **Assiette** : le pourcentage et le montant minimum portent sur le prix des
+  plats en Repas, et sur le prix de la course en Colis / Courses express. La
+  livraison offerte retire les frais de livraison en Repas, et le prix de la
+  course en Colis / Courses express (tout ce prix est de la livraison).
+- **Qui paie** : choisi code par code. Soit ChapExpress (le restaurant touche
+  toujours le prix plein de ses plats, RG-08), soit un restaurant précis : le
+  code ne vaut alors que chez lui, en Repas, et la réduction est déduite de
+  ses ventes (`Commande.reductionPartenaire`). Son accord est à obtenir hors
+  application.
+- **Limites** : service (un seul ou tous), dates de validité, montant minimum.
+  Pas de limite d'utilisations ni d'usage unique par client (non retenus).
+- **Calcul** : la décomposition (plats, livraison, commission 15 %) reste celle
+  sans réduction ; la réduction est une ligne à part, retirée du total payé.
+  Le serveur recalcule toujours (`apps/api/src/promotions/reduction.ts`).
+- Un code utilisé ne se supprime pas et son texte ne se modifie pas : on le
+  désactive.

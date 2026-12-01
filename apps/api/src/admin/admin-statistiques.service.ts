@@ -23,6 +23,7 @@ const STATISTIQUE_SELECT = {
   createdAt: true,
   montantTotal: true,
   sousTotal: true,
+  reductionPartenaire: true,
   livreur: { select: { id: true, user: { select: { nom: true } } } },
   commandeRepas: {
     select: {
@@ -65,9 +66,11 @@ function versLigne(commande: Ligne): LigneStatistique | null {
     majAt: service.updatedAt.getTime(),
     issue: issue(service.statut),
     montantTotal: Number(commande.montantTotal ?? 0),
+    // Restaurant's take: its dishes, minus a promo code it pays for (F-ADM-11).
     sousTotal:
       commande.typeService === TypeService.repas
-        ? Number(commande.sousTotal ?? 0)
+        ? Number(commande.sousTotal ?? 0) -
+          Number(commande.reductionPartenaire ?? 0)
         : null,
     restaurant: commande.commandeRepas?.partenaire ?? null,
     livreur: commande.livreur

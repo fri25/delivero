@@ -105,4 +105,10 @@ export class CreateCommandeColisDto {
     message: 'L’acceptation des conditions (objets interdits) est obligatoire.',
   })
   conditionsAcceptees!: boolean;
+
+  /** Promo code typed by the client (F-ADM-11); checked and priced by the server. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  codePromo?: string;
 }

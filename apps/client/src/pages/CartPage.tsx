@@ -14,19 +14,10 @@ import { useCartStore } from '@/stores/cart-store';
 import { useCreateCommandeRepas } from '@/api/commandes-repas';
 import { useApresCreationCommande } from '@/api/paiements';
 import { useAdresses } from '@/api/adresses';
-import { useQuartiers } from '@/api/quartiers';
-import {
-  useApresCreationInvite,
-  useCreerCommandeInvite,
-  type AdresseInvite,
-  type CommandeRepasInviteInput,
-  type ContactInvite,
-} from '@/api/invite';
-import { AdresseInviteFields } from '@/components/invite/AdresseInviteFields';
-import { ChoixCompteInvite } from '@/components/invite/ChoixCompteInvite';
-import { ContactInviteFields } from '@/components/invite/ContactInviteFields';
+import { ConnexionRequise } from '@/components/auth/ConnexionRequise';
+import { CodePromoField } from '@/components/forms/CodePromoField';
+import { apercuReduction, type PromotionVerifiee } from '@/lib/promotion';
 import { formatPrixFcfa } from '@/lib/format';
-import { choixQuartierComplet, quartierChoisi } from '@/lib/quartiers';
 import type { ModePaiement } from '@/api/types';
 
 export function CartPage() {
@@ -34,21 +25,15 @@ export function CartPage() {
   const cart = useCartStore();
   const createCommande = useCreateCommandeRepas();
   const apresCreation = useApresCreationCommande();
-  const creerInvite = useCreerCommandeInvite<CommandeRepasInviteInput>('repas');
-  const apresCreationInvite = useApresCreationInvite();
-  const envoiEnCours = createCommande.isPending || apresCreation.isPending || creerInvite.isPending;
+  const envoiEnCours = createCommande.isPending || apresCreation.isPending;
   const { data: adresses } = useAdresses();
-  const { data: quartiers } = useQuartiers();
 
   const [adresseId, setAdresseId] = useState<string | null>(null);
-  // F-CLI-02 : commande sans compte.
-  const [sansCompte, setSansCompte] = useState(false);
-  const [contact, setContact] = useState<ContactInvite>({ nom: '', telephone: '' });
-  const [adresseInvite, setAdresseInvite] = useState<AdresseInvite>({ quartierId: '', pointDeRepere: '' });
   const [modePaiement, setModePaiement] = useState<ModePaiement>(
     ESPECES_ACTIF ? 'especes' : 'mobile_money',
   );
   const submissionLock = useRef(false);
+  const [promotion, setPromotion] = useState<PromotionVerifiee | null>(null);
 
   const sousTotal = cart.items.reduce((sum, item) => sum + item.prixUnitaire * item.quantite, 0);
   // Décompte transparent (RG-08) : frais de livraison + 15 % de service,
@@ -56,11 +41,14 @@ export function CartPage() {
   // de livraison sont ceux du quartier de livraison (Q-28, 13/10).
   const quartierLivraison = token
     ? adresses?.find((adresse) => adresse.id === adresseId)?.quartierTarifaire
-    : quartierChoisi({ quartierId: adresseInvite.quartierId, precision: '' }, quartiers);
+    : undefined;
   const fraisLivraison = quartierLivraison ? Number(quartierLivraison.fraisLivraison) : undefined;
   const fraisService =
     fraisLivraison !== undefined ? Math.round((sousTotal + fraisLivraison) * 0.15) : undefined;
-  const total = sousTotal + (fraisLivraison ?? 0) + (fraisService ?? 0);
+  // Promo code (F-ADM-11): percentage on the dishes, or free delivery.
+  const apercu = promotion ? apercuReduction(promotion, sousTotal, fraisLivraison ?? 0) : null;
+  const reduction = apercu?.montant ?? 0;
+  const total = sousTotal + (fraisLivraison ?? 0) + (fraisService ?? 0) - reduction;
 
   if (cart.items.length === 0) {
     return (
@@ -82,35 +70,9 @@ export function CartPage() {
     instructions: item.instructions,
   }));
 
-  const commanderSansCompte = () => {
-    if (submissionLock.current || envoiEnCours) return;
-    if (!cart.restaurantId) return;
-    if (!contact.nom.trim() || !contact.telephone.trim() || !adresseInvite.pointDeRepere.trim() || !adresseInvite.quartierId) {
-      toast.error('Indiquez votre nom, votre téléphone, votre quartier et un point de repère.');
-      return;
-    }
-    submissionLock.current = true;
-    creerInvite.mutate(
-      { invite: contact, adresse: adresseInvite, partenaireId: cart.restaurantId, modePaiement, lignes },
-      {
-        onSuccess: (creee) => {
-          cart.clear();
-          void apresCreationInvite(creee, { mode: modePaiement, statut: 'en_attente' });
-        },
-        onError: (error) => toast.error(error.message),
-        onSettled: () => {
-          submissionLock.current = false;
-        },
-      },
-    );
-  };
-
   const commander = async () => {
     if (submissionLock.current || envoiEnCours) return;
-    if (!token) {
-      commanderSansCompte();
-      return;
-    }
+    if (!token) return;
     if (!adresseId) {
       toast.error('Choisissez une adresse de livraison.');
       return;
@@ -126,6 +88,7 @@ export function CartPage() {
         adresseId,
         modePaiement,
         lignes,
+        codePromo: promotion?.code,
       });
       cart.clear();
       apresCreation.continuer(commande, `/commandes/${commande.id}`, 'Commande envoyée au restaurant !');
@@ -140,14 +103,8 @@ export function CartPage() {
   const manquant: string[] = [];
   if (token && !adresseId) manquant.push('adresse de livraison');
   if (token && adresseId && !quartierLivraison) manquant.push('quartier de l’adresse de livraison');
-  if (!token && !sansCompte) manquant.push('se connecter ou continuer sans compte');
-  if (!token && sansCompte) {
-    if (!contact.nom.trim()) manquant.push('votre nom');
-    if (!contact.telephone.trim()) manquant.push('votre téléphone');
-    if (!choixQuartierComplet({ quartierId: adresseInvite.quartierId, precision: adresseInvite.quartier ?? '' }, quartiers))
-      manquant.push('votre quartier');
-    if (!adresseInvite.pointDeRepere.trim()) manquant.push('point de repère de livraison');
-  }
+  if (!token) manquant.push('se connecter');
+  if (apercu?.motif) manquant.push('code promo non valable : retirez-le');
 
   return (
     <div className="mx-auto max-w-2xl space-y-4 lg:max-w-6xl lg:space-y-6">
@@ -219,6 +176,12 @@ export function CartPage() {
                 </dt>
                 <dd className="shrink-0 font-medium text-foreground">{fraisService !== undefined ? formatPrixFcfa(fraisService) : '—'}</dd>
               </div>
+              {reduction > 0 && promotion && (
+                <div className="flex justify-between gap-3 text-primary">
+                  <dt>Code {promotion.code}</dt>
+                  <dd className="shrink-0 font-semibold">− {formatPrixFcfa(reduction)}</dd>
+                </div>
+              )}
               <div className="flex items-baseline justify-between border-t border-border pt-2.5 text-foreground">
                 <dt className="font-bold">Total à payer</dt>
                 <dd className="text-xl font-bold tabular-nums">
@@ -226,6 +189,17 @@ export function CartPage() {
                 </dd>
               </div>
             </dl>
+            {cart.restaurantId && (
+              <div className="mt-4">
+                <CodePromoField
+                  typeService="repas"
+                  partenaireId={cart.restaurantId}
+                  promotion={promotion}
+                  apercu={apercu}
+                  onChange={setPromotion}
+                />
+              </div>
+            )}
           </FormStep>
 
           <FormStep
@@ -236,18 +210,8 @@ export function CartPage() {
           >
             {token ? (
               <AddressPicker value={adresseId} onChange={setAdresseId} />
-            ) : sansCompte ? (
-              <div className="space-y-4">
-                <ContactInviteFields value={contact} onChange={setContact} />
-                <AdresseInviteFields
-                  id="adresse-livraison-invite"
-                  label="Point de repère pour la livraison"
-                  value={adresseInvite}
-                  onChange={setAdresseInvite}
-                />
-              </div>
             ) : (
-              <ChoixCompteInvite onSansCompte={() => setSansCompte(true)} />
+              <ConnexionRequise />
             )}
           </FormStep>
 

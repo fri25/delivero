@@ -7,6 +7,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  MaxLength,
   Min,
   ValidateNested,
 } from 'class-validator';
@@ -43,4 +44,10 @@ export class CreateCommandeRepasDto {
   @ValidateNested({ each: true })
   @Type(() => CreateLigneCommandeRepasDto)
   lignes!: CreateLigneCommandeRepasDto[];
+
+  /** Promo code typed by the client (F-ADM-11); checked and priced by the server. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  codePromo?: string;
 }

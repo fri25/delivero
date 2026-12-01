@@ -7,6 +7,7 @@ import {
   MapPin,
   PhoneCall,
   Store,
+  TicketPercent,
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
@@ -34,6 +35,7 @@ const GROUPES: { titre: string; liens: Lien[] }[] = [
     liens: [
       { to: '/remboursements', label: 'Remboursements', icon: HandCoins },
       { to: '/caisse', label: 'Caisse', icon: Wallet },
+      { to: '/promotions', label: 'Codes promo', icon: TicketPercent },
     ],
   },
   {

@@ -26,14 +26,9 @@ import { useApresCreationCommande } from '@/api/paiements';
 import type { ModePaiement } from '@/api/types';
 import { lireModele, type ModeleCoursesExpress } from '@/lib/recommander';
 import { PhotoPicker } from '@/components/medias/PhotoPicker';
-import {
-  useApresCreationInvite,
-  useCreerCommandeInvite,
-  type CommandeCoursesExpressInviteInput,
-  type ContactInvite,
-} from '@/api/invite';
-import { ChoixCompteInvite } from '@/components/invite/ChoixCompteInvite';
-import { ContactInviteFields } from '@/components/invite/ContactInviteFields';
+import { ConnexionRequise } from '@/components/auth/ConnexionRequise';
+import { CodePromoField } from '@/components/forms/CodePromoField';
+import { apercuReduction, type PromotionVerifiee } from '@/lib/promotion';
 import { useQuartiers } from '@/api/quartiers';
 import {
   CHOIX_QUARTIER_VIDE,
@@ -67,12 +62,7 @@ export function CoursesExpressFormPage() {
 
   const [description, setDescription] = useState(modele?.description ?? '');
   const [photos, setPhotos] = useState<string[]>([]);
-  // F-CLI-02 : course sans compte.
-  const [sansCompte, setSansCompte] = useState(false);
-  const [contact, setContact] = useState<ContactInvite>({ nom: '', telephone: '' });
-  const creerInvite = useCreerCommandeInvite<CommandeCoursesExpressInviteInput>('courses_express');
-  const apresCreationInvite = useApresCreationInvite();
-  const envoiEnCours = createCommande.isPending || apresCreation.isPending || creerInvite.isPending;
+  const envoiEnCours = createCommande.isPending || apresCreation.isPending;
   const [photoEnCours, setPhotoEnCours] = useState(false);
   const [zoneId, setZoneId] = useState<string | null>(modele?.zoneId ?? null);
   const [etapes, setEtapes] = useState<EtapeDraft[]>(
@@ -98,11 +88,14 @@ export function CoursesExpressFormPage() {
       choixQuartierComplet(etape.quartier, quartiers),
   );
   // Dearest stop neighbourhood × number of stops (Q-28); the server recomputes it.
-  const tarif = tarifCoursesExpress(
+  const tarifPlein = tarifCoursesExpress(
     etapesValides.map((etape) => Number(quartierChoisi(etape.quartier, quartiers)?.fraisLivraison ?? 0)),
   );
+  // Promo code (F-ADM-11): the whole course price is the delivery.
+  const [promotion, setPromotion] = useState<PromotionVerifiee | null>(null);
+  const apercu = promotion && tarifPlein !== undefined ? apercuReduction(promotion, tarifPlein, tarifPlein) : null;
+  const tarif = tarifPlein !== undefined ? tarifPlein - (apercu?.montant ?? 0) : undefined;
 
-  const contactRenseigne = contact.nom.trim().length > 0 && contact.telephone.trim().length > 0;
   const etapesEntamees = etapes.some((etape) => etape.description.trim() || etape.pointDeRepere.trim());
 
   // In form order: the SubmitBar names the first one.
@@ -111,9 +104,9 @@ export function CoursesExpressFormPage() {
   if (!effectiveZoneId) manquant.push('zone');
   if (etapesValides.length === 0)
     manquant.push(etapesEntamees ? "action, quartier et point de repère d'un arrêt" : 'au moins un arrêt');
-  if (!token && !sansCompte) manquant.push('se connecter ou continuer sans compte');
-  else if (!token && !contactRenseigne) manquant.push('vos nom et téléphone');
+  if (!token) manquant.push('se connecter');
   if (photoEnCours) manquant.push('envoi des photos en cours');
+  if (apercu?.motif) manquant.push('code promo non valable : retirez-le');
 
   const majEtape = (index: number, patch: Partial<EtapeDraft>) => {
     setEtapes((current) => current.map((etape, i) => (i === index ? { ...etape, ...patch } : etape)));
@@ -130,6 +123,7 @@ export function CoursesExpressFormPage() {
       photoUrls: photos,
       zoneId: effectiveZoneId,
       modePaiement,
+      codePromo: promotion?.code,
       etapes: etapesValides.map((etape) => ({
         description: etape.description.trim(),
         pointDeRepere: etape.pointDeRepere.trim(),
@@ -137,17 +131,6 @@ export function CoursesExpressFormPage() {
         ...versApi(etape.quartier),
       })),
     };
-
-    if (!token) {
-      creerInvite.mutate(
-        { ...course, invite: contact },
-        {
-          onSuccess: (creee) => void apresCreationInvite(creee, { mode: modePaiement, statut: 'en_attente' }),
-          onError: (error) => toast.error(error.message),
-        },
-      );
-      return;
-    }
 
     createCommande.mutate(
       course,
@@ -257,15 +240,11 @@ export function CoursesExpressFormPage() {
           {!token && (
             <FormStep
               numero={3}
-              titre="Vos coordonnées"
+              titre="Votre compte"
               aide="Pour recevoir le suivi et être joint par le livreur."
-              complete={contactRenseigne}
+              complete={false}
             >
-              {sansCompte ? (
-                <ContactInviteFields value={contact} onChange={setContact} />
-              ) : (
-                <ChoixCompteInvite onSansCompte={() => setSansCompte(true)} />
-              )}
+              <ConnexionRequise />
             </FormStep>
           )}
 
@@ -287,12 +266,21 @@ export function CoursesExpressFormPage() {
                 <span className="text-muted-foreground"> — vous payez à la confirmation, depuis votre téléphone.</span>
               </p>
             )}
+            <div className="mt-4">
+              <CodePromoField
+                typeService="courses_express"
+                promotion={promotion}
+                apercu={apercu}
+                onChange={setPromotion}
+              />
+            </div>
           </FormStep>
 
         </div>
         <SubmitBar
           titre="Votre course"
           tarif={tarif}
+          tarifLabel={apercu && apercu.montant > 0 ? `Tarif avec ${promotion?.code}` : undefined}
           manquant={manquant}
           enCours={envoiEnCours}
           libelle="Confirmer la course"

@@ -21,6 +21,8 @@ interface CreateCommandeColisInput {
   photoUrl?: string;
   montantContreRemboursement?: number;
   modePaiement: ModePaiement;
+  /** F-ADM-11: checked and priced by the server. */
+  codePromo?: string;
   programmationAt?: string;
   conditionsAcceptees: boolean;
 }

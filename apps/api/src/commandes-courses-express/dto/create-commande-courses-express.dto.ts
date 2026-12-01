@@ -63,4 +63,10 @@ export class CreateCommandeCoursesExpressDto {
   @ValidateNested({ each: true })
   @Type(() => CreateEtapeDto)
   etapes!: CreateEtapeDto[];
+
+  /** Promo code typed by the client (F-ADM-11); checked and priced by the server. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  codePromo?: string;
 }

@@ -18,6 +18,8 @@ interface CreateCommandeCoursesExpressInput {
   photoUrls?: string[];
   zoneId: string;
   modePaiement: ModePaiement;
+  /** F-ADM-11: checked and priced by the server. */
+  codePromo?: string;
   etapes: CreateEtapeInput[];
 }
 

@@ -23,6 +23,7 @@ import {
   depuisHistoriqueLivreur,
   HISTORIQUE_LIVREUR_MAX,
 } from '../livreurs/periode-livreur';
+import { PromotionsService } from '../promotions/promotions.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { AlertesLivreursService } from '../notifications/alertes-livreurs.service';
 import { QuartiersService } from '../quartiers/quartiers.service';
@@ -129,6 +130,7 @@ export class CommandesColisService {
     private readonly perimetre: PerimetreV1Service,
     private readonly quartiers: QuartiersService,
     private readonly alertesLivreurs: AlertesLivreursService,
+    private readonly promotions: PromotionsService,
   ) {}
 
   // F-CLI-05 : voir même principe que commandes-repas.service.ts.
@@ -203,7 +205,17 @@ export class CommandesColisService {
       dto.quartierLivraisonId,
       dto.quartierLivraison,
     );
-    const tarif = tarifQuartier(Number(livraison.quartier.fraisLivraison));
+    const tarifPlein = tarifQuartier(Number(livraison.quartier.fraisLivraison));
+    // Promo code (F-ADM-11): the whole Colis price is the delivery.
+    const promo = dto.codePromo?.trim()
+      ? await this.promotions.appliquer(dto.codePromo, {
+          typeService: TypeService.colis,
+          partenaireId: null,
+          base: tarifPlein,
+          fraisLivraison: tarifPlein,
+        })
+      : null;
+    const tarif = tarifPlein - (promo?.montantReduction ?? 0);
     const adresseLivraison = [livraison.nom, dto.adresseLivraison?.trim()]
       .filter(Boolean)
       .join(' — ');
@@ -215,6 +227,7 @@ export class CommandesColisService {
           typeService: TypeService.colis,
           ...demandeurCommande(clientId, invite),
           montantTotal: tarif,
+          ...promo,
         },
       });
 

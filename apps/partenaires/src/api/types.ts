@@ -69,6 +69,8 @@ export interface CommandeRepas {
   commande: {
     id: string;
     sousTotal: string | null;
+    /** Promo code paid by this restaurant (F-ADM-11), FCFA. */
+    reductionPartenaire?: string | null;
     fraisLivraison: string | null;
     commission: string | null;
     montantTotal: string | null;

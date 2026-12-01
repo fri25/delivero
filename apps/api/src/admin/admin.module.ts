@@ -12,6 +12,8 @@ import { AdminIncidentsController } from './admin-incidents.controller';
 import { AdminIncidentsService } from './admin-incidents.service';
 import { AdminPartenairesController } from './admin-partenaires.controller';
 import { AdminPartenairesService } from './admin-partenaires.service';
+import { AdminPromotionsController } from './admin-promotions.controller';
+import { AdminPromotionsService } from './admin-promotions.service';
 import { AdminStatistiquesController } from './admin-statistiques.controller';
 import { AdminStatistiquesService } from './admin-statistiques.service';
 import { AdminLivreursController } from './admin-livreurs.controller';
@@ -38,6 +40,7 @@ import { AdminZonesService } from './admin-zones.service';
     AdminIncidentsController,
     AdminPartenairesController,
     AdminStatistiquesController,
+    AdminPromotionsController,
   ],
   providers: [
     AdminCommandesService,
@@ -48,6 +51,7 @@ import { AdminZonesService } from './admin-zones.service';
     AdminIncidentsService,
     AdminPartenairesService,
     AdminStatistiquesService,
+    AdminPromotionsService,
   ],
 })
 export class AdminModule {}

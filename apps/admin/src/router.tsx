@@ -11,6 +11,7 @@ import { SaisieManuellePage } from '@/pages/SaisieManuellePage';
 import { TableauDeBordPage } from '@/pages/TableauDeBordPage';
 import { RemboursementsPage } from '@/pages/RemboursementsPage';
 import { RestaurantsPage } from '@/pages/RestaurantsPage';
+import { PromotionsPage } from '@/pages/PromotionsPage';
 
 export const router = createBrowserRouter([
   {
@@ -30,6 +31,14 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <OverviewPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'promotions',
+        element: (
+          <ProtectedRoute>
+            <PromotionsPage />
           </ProtectedRoute>
         ),
       },

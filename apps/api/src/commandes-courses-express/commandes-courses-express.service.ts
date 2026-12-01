@@ -22,6 +22,7 @@ import {
   depuisHistoriqueLivreur,
   HISTORIQUE_LIVREUR_MAX,
 } from '../livreurs/periode-livreur';
+import { PromotionsService } from '../promotions/promotions.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { AlertesLivreursService } from '../notifications/alertes-livreurs.service';
 import { QuartiersService } from '../quartiers/quartiers.service';
@@ -94,6 +95,7 @@ export class CommandesCoursesExpressService {
     private readonly perimetre: PerimetreV1Service,
     private readonly quartiers: QuartiersService,
     private readonly alertesLivreurs: AlertesLivreursService,
+    private readonly promotions: PromotionsService,
   ) {}
 
   // F-CLI-05 : voir même principe que commandes-repas.service.ts.
@@ -156,9 +158,19 @@ export class CommandesCoursesExpressService {
         this.quartiers.resoudre(etape.quartierId, etape.quartier),
       ),
     );
-    const tarif = tarifCoursesExpress(
+    const tarifPlein = tarifCoursesExpress(
       arrets.map((a) => Number(a.quartier.fraisLivraison)),
     );
+    // Promo code (F-ADM-11): the whole course price is the delivery.
+    const promo = dto.codePromo?.trim()
+      ? await this.promotions.appliquer(dto.codePromo, {
+          typeService: TypeService.courses_express,
+          partenaireId: null,
+          base: tarifPlein,
+          fraisLivraison: tarifPlein,
+        })
+      : null;
+    const tarif = tarifPlein - (promo?.montantReduction ?? 0);
 
     const commandeCoursesExpress = await this.prisma.$transaction(
       async (tx) => {
@@ -167,6 +179,7 @@ export class CommandesCoursesExpressService {
             typeService: TypeService.courses_express,
             ...demandeurCommande(clientId, invite),
             montantTotal: tarif,
+            ...promo,
           },
         });
 

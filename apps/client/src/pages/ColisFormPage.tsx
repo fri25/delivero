@@ -17,16 +17,9 @@ import { FormStep } from '@/components/forms/FormStep';
 import { SubmitBar } from '@/components/forms/SubmitBar';
 import { AddressPicker } from '@/components/adresses/AddressPicker';
 import { PhotoPicker } from '@/components/medias/PhotoPicker';
-import {
-  useApresCreationInvite,
-  useCreerCommandeInvite,
-  type AdresseInvite,
-  type CommandeColisInviteInput,
-  type ContactInvite,
-} from '@/api/invite';
-import { AdresseInviteFields } from '@/components/invite/AdresseInviteFields';
-import { ChoixCompteInvite } from '@/components/invite/ChoixCompteInvite';
-import { ContactInviteFields } from '@/components/invite/ContactInviteFields';
+import { ConnexionRequise } from '@/components/auth/ConnexionRequise';
+import { CodePromoField } from '@/components/forms/CodePromoField';
+import { apercuReduction, type PromotionVerifiee } from '@/lib/promotion';
 import { useAuthStore } from '@/stores/auth-store';
 import { useZones } from '@/api/zones';
 import { useCreateCommandeColis } from '@/api/commandes-colis';
@@ -74,19 +67,13 @@ export function ColisFormPage() {
   const [programmationAt, setProgrammationAt] = useState('');
   const [conditionsAcceptees, setConditionsAcceptees] = useState(false);
   const [photos, setPhotos] = useState<string[]>([]);
-  // F-CLI-02 : envoi sans compte.
-  const [sansCompte, setSansCompte] = useState(false);
-  const [contact, setContact] = useState<ContactInvite>({ nom: '', telephone: '' });
-  const [enlevementInvite, setEnlevementInvite] = useState<AdresseInvite>({ quartierId: '', pointDeRepere: '' });
   // Recipient's neighbourhood: sets the price (Q-28, 13/10).
   const [quartierLivraison, setQuartierLivraison] = useState<ChoixQuartier>({
     quartierId: modele?.quartierLivraisonId ?? '',
     precision: '',
   });
   const { data: quartiers } = useQuartiers();
-  const creerInvite = useCreerCommandeInvite<CommandeColisInviteInput>('colis');
-  const apresCreationInvite = useApresCreationInvite();
-  const envoiEnCours = createCommande.isPending || apresCreation.isPending || creerInvite.isPending;
+  const envoiEnCours = createCommande.isPending || apresCreation.isPending;
   const [photoEnCours, setPhotoEnCours] = useState(false);
 
   // Une seule zone de collecte existe à ce jour (voir prisma/seed.ts) : pas
@@ -96,20 +83,19 @@ export function ColisFormPage() {
   const effectiveZoneId = zoneId ?? zoneUnique?.id ?? null;
 
   // Price = fee of the delivery neighbourhood; the server recomputes it.
-  const tarif = quartierChoisi(quartierLivraison, quartiers)?.fraisLivraison;
+  const tarifPlein = quartierChoisi(quartierLivraison, quartiers)?.fraisLivraison;
+  // Promo code (F-ADM-11): the whole Colis price is the delivery.
+  const [promotion, setPromotion] = useState<PromotionVerifiee | null>(null);
+  const tarifNombre = tarifPlein !== undefined ? Number(tarifPlein) : undefined;
+  const apercu = promotion && tarifNombre !== undefined ? apercuReduction(promotion, tarifNombre, tarifNombre) : null;
+  const tarif = tarifNombre !== undefined ? tarifNombre - (apercu?.montant ?? 0) : undefined;
 
   const montantContreRembourseNombre = useMemo(() => {
     const parsed = Number(montantContreRemboursement);
     return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
   }, [montantContreRemboursement]);
 
-  const expediteurRenseigne = token
-    ? Boolean(adresseEnlevementId)
-    : sansCompte &&
-      contact.nom.trim().length > 0 &&
-      contact.telephone.trim().length > 0 &&
-      enlevementInvite.quartierId.length > 0 &&
-      enlevementInvite.pointDeRepere.trim().length > 0;
+  const expediteurRenseigne = Boolean(token && adresseEnlevementId);
 
   const destinataireRenseigne =
     destinataireNom.trim().length > 0 &&
@@ -119,7 +105,7 @@ export function ColisFormPage() {
 
   // In form order: the SubmitBar names the first one.
   const manquant: string[] = [];
-  if (!token && !sansCompte) manquant.push('se connecter ou continuer sans compte');
+  if (!token) manquant.push('se connecter');
   else if (!expediteurRenseigne) manquant.push("lieu d'enlèvement");
   if (!effectiveZoneId) manquant.push('zone de collecte');
   if (!destinataireNom.trim()) manquant.push('nom du destinataire');
@@ -130,36 +116,9 @@ export function ColisFormPage() {
   if (planifie && !programmationAt) manquant.push("date d'enlèvement");
   if (!conditionsAcceptees) manquant.push('confirmer : aucun objet interdit');
   if (photoEnCours) manquant.push('envoi de la photo en cours');
+  if (apercu?.motif) manquant.push('code promo non valable : retirez-le');
 
   const envoyer = () => {
-    const champsCommuns = {
-      taille,
-      nature: nature.trim() || undefined,
-      destinataireNom: destinataireNom.trim(),
-      destinataireTelephone: destinataireTelephone.trim(),
-      quartierLivraisonId: quartierLivraison.quartierId,
-      quartierLivraison: quartierLivraison.precision.trim() || undefined,
-      adresseLivraison: adresseLivraison.trim() || undefined,
-      pointDeRepereLivraison: pointDeRepereLivraison.trim(),
-      valeurDeclaree: valeurDeclaree ? Number(valeurDeclaree) : undefined,
-      fragile,
-      photoUrl: photos[0],
-      modePaiement,
-      programmationAt: planifie && programmationAt ? new Date(programmationAt).toISOString() : undefined,
-      conditionsAcceptees,
-    };
-
-    if (!token) {
-      if (!effectiveZoneId) return;
-      creerInvite.mutate(
-        { ...champsCommuns, invite: contact, adresseEnlevement: enlevementInvite, zoneId: effectiveZoneId },
-        {
-          onSuccess: (creee) => void apresCreationInvite(creee, { mode: modePaiement, statut: 'en_attente' }),
-          onError: (error) => toast.error(error.message),
-        },
-      );
-      return;
-    }
     if (!adresseEnlevementId || !effectiveZoneId) {
       toast.error("Choisissez l'adresse d'enlèvement.");
       return;
@@ -186,6 +145,7 @@ export function ColisFormPage() {
         modePaiement,
         programmationAt: planifie && programmationAt ? new Date(programmationAt).toISOString() : undefined,
         conditionsAcceptees,
+        codePromo: promotion?.code,
       },
       {
         onSuccess: (commande) => {
@@ -231,18 +191,8 @@ export function ColisFormPage() {
           >
             {token ? (
               <AddressPicker value={adresseEnlevementId} onChange={setAdresseEnlevementId} />
-            ) : sansCompte ? (
-              <div className="space-y-4">
-                <ContactInviteFields value={contact} onChange={setContact} />
-                <AdresseInviteFields
-                  id="enlevement-invite"
-                  label="Point de repère pour l'enlèvement"
-                  value={enlevementInvite}
-                  onChange={setEnlevementInvite}
-                />
-              </div>
             ) : (
-              <ChoixCompteInvite onSansCompte={() => setSansCompte(true)} />
+              <ConnexionRequise />
             )}
 
             {zones && zones.length > 1 && (
@@ -494,12 +444,20 @@ export function ColisFormPage() {
                 </span>
               </span>
             </label>
+
+            <CodePromoField
+              typeService="colis"
+              promotion={promotion}
+              apercu={apercu}
+              onChange={setPromotion}
+            />
           </FormStep>
 
         </div>
         <SubmitBar
           titre="Votre envoi"
           tarif={tarif}
+          tarifLabel={apercu && apercu.montant > 0 ? `Tarif avec ${promotion?.code}` : undefined}
           manquant={manquant}
           enCours={envoiEnCours}
           libelle="Confirmer l'envoi"

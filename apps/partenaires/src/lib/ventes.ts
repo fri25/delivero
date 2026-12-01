@@ -1,7 +1,8 @@
 import type { CommandeRepas, StatutRepas } from '@/api/types';
 
 // Sales dashboard maths (F-RES-07), computed from the restaurant's own order
-// list. Amounts are the restaurant's dishes only (sousTotal): delivery fees
+// list. Amounts are the restaurant's dishes only (sousTotal), minus a promo
+// code the restaurant pays for (reductionPartenaire, F-ADM-11): delivery fees
 // and the ChapExpress commission are paid by the client on top. No payout
 // figure here — reversement statements (F-RES-08) are still [À ARBITRER].
 
@@ -62,7 +63,8 @@ export function bilan(commandes: CommandeRepas[], jours: string[], nbTopPlats = 
     if (commande.statut === 'annulee') annulees += 1;
     if (!STATUTS_SERVIS.includes(commande.statut)) continue;
 
-    const montant = Number(commande.commande.sousTotal ?? 0);
+    const montant =
+      Number(commande.commande.sousTotal ?? 0) - Number(commande.commande.reductionPartenaire ?? 0);
     servies += 1;
     chiffreAffaires += montant;
     const ligneJour = parJour.get(jour)!;

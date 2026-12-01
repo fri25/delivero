@@ -261,6 +261,7 @@ model Partenaire {
 
   plats          Plat[]
   commandesRepas CommandeRepas[]
+  promotions     Promotion[]
   notations      Notation[]
 
   @@map("partenaires")
@@ -385,6 +386,16 @@ model Commande {
   fraisLivraison Decimal? @map("frais_livraison") @db.Decimal(12, 2)
   commission     Decimal? @map("commission") @db.Decimal(12, 2)
   montantTotal   Decimal? @map("montant_total") @db.Decimal(12, 2)
+
+  // Promo code applied at creation (F-ADM-11, decided 2026-12-01).
+  // montantTotal is already net of montantReduction. reductionPartenaire is
+  // the part paid by the restaurant (code tied to a restaurant): its payout
+  // is sousTotal - reductionPartenaire. Otherwise ChapExpress pays it all.
+  promotionId         String?    @map("promotion_id")
+  promotion           Promotion? @relation(fields: [promotionId], references: [id])
+  codePromo           String?    @map("code_promo")
+  montantReduction    Decimal?   @map("montant_reduction") @db.Decimal(12, 2)
+  reductionPartenaire Decimal?   @map("reduction_partenaire") @db.Decimal(12, 2)
 
   // Cancelled by the dispatcher (F-ADM-06): why, when and by whom. Allowed
   // only before work starts (decision of 2026-10-13, Q-13). Null for a
@@ -844,4 +855,42 @@ model EtapeCourseExpress {
   createdAt DateTime @default(now()) @map("created_at")
 
   @@map("etapes_courses_express")
+}
+
+// --- Promotions (F-ADM-11) ---------------------------------------------------
+// Decided 2026-12-01: percentage (optional cap) or free delivery; one service
+// or all; validity dates and a minimum amount. Paid by ChapExpress, or by one
+// restaurant when partenaireId is set (the code then only works there).
+
+enum TypeReduction {
+  pourcentage
+  livraison_offerte
+}
+
+model Promotion {
+  id                String        @id @default(cuid())
+  /// Stored upper-case; clients type it in any case.
+  code              String        @unique
+  description       String?
+  typeReduction     TypeReduction @map("type_reduction")
+  /// 1-100, for `pourcentage` only.
+  valeurPourcentage Int?          @map("valeur_pourcentage")
+  /// Optional cap of a percentage discount, FCFA.
+  plafond           Decimal?      @db.Decimal(12, 2)
+  /// Null: valid on every service.
+  typeService       TypeService?  @map("type_service")
+  /// Restaurant paying the discount; null: ChapExpress pays.
+  partenaireId      String?       @map("partenaire_id")
+  partenaire        Partenaire?   @relation(fields: [partenaireId], references: [id])
+  /// Minimum order amount before discount (Repas: dishes; others: price).
+  montantMinimum    Decimal?      @map("montant_minimum") @db.Decimal(12, 2)
+  debutAt           DateTime?     @map("debut_at")
+  finAt             DateTime?     @map("fin_at")
+  actif             Boolean       @default(true)
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+
+  commandes Commande[]
+
+  @@map("promotions")
 }

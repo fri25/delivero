@@ -110,8 +110,11 @@ articles d'emplettes...) sont rattachées à la commande générique.
   commentaire facultatif ; une seule note par commande et cible, moyenne agrégée.
 - **Notification** — utilisateur, canal (SMS / WhatsApp / e-mail / push), contenu,
   statut d'envoi, date.
-- **Promotion** — code promo, type de réduction, `type_service` (nullable si global),
-  dates de validité.
+- **Promotion** — code promo, type de réduction (pourcentage + plafond, ou
+  livraison offerte), `type_service` (nullable si global), restaurant payeur
+  (nullable : ChapExpress paie), montant minimum, dates de validité, actif.
+  La commande garde le code, le montant de la réduction et la part payée par
+  le restaurant (RG-17).
 - **Incident** — commande, type (annulation, remboursement, litige, client
   injoignable, colis refusé/endommagé, article contesté), statut, description,
   traité par (admin_dispatcher), date.

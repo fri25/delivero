@@ -45,7 +45,7 @@ export interface LigneStatistique {
   majAt: number;
   issue: Issue;
   montantTotal: number;
-  /** Repas only: the dishes, paid in full to the restaurant. */
+  /** Repas only: the restaurant's take (dishes minus a promo code it pays for). */
   sousTotal: number | null;
   restaurant: { id: string; nom: string } | null;
   livreur: { id: string; nom: string } | null;
