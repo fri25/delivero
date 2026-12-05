@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { RestaurantSummary } from '@/api/types';
-import { FILTRES_VIDES, filtrerRestaurants, filtresActifs } from './filtres-catalogue';
+import {
+  FILTRES_VIDES,
+  delaiPreparation,
+  filtreNoteUtile,
+  filtrerRestaurants,
+  filtresActifs,
+} from './filtres-catalogue';
 
 const resto = (r: Partial<RestaurantSummary> & { id: string }): RestaurantSummary => ({
   nom: r.id,
@@ -59,5 +65,20 @@ describe('filtrerRestaurants', () => {
     const filtres = { ...FILTRES_VIDES, ouvertsSeulement: true, cuisine: 'Grillades' as const };
     expect(ids(filtrerRestaurants(CATALOGUE, filtres))).toEqual(['grill']);
     expect(filtresActifs(filtres)).toBe(true);
+  });
+});
+
+describe('delaiPreparation', () => {
+  it('uses the time the restaurant set, without a made-up default', () => {
+    expect(delaiPreparation({ delaiPreparationMin: 15, delaiMoyenMinutes: 30 })).toBe(15);
+    expect(delaiPreparation({ delaiPreparationMin: null, delaiMoyenMinutes: 30 })).toBe(30);
+    expect(delaiPreparation({ delaiPreparationMin: null })).toBeNull();
+  });
+});
+
+describe('filtreNoteUtile', () => {
+  it('is only useful once a restaurant has a rating', () => {
+    expect(filtreNoteUtile([resto({ id: 'a' }), resto({ id: 'b' })])).toBe(false);
+    expect(filtreNoteUtile(CATALOGUE)).toBe(true);
   });
 });

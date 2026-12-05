@@ -15,6 +15,22 @@ export const TRANCHES_PRIX: Record<TranchePrix, { label: string; min: number; ma
 export const NOTE_MIN = 4;
 export const DELAI_MAX_MIN = 20;
 
+/**
+ * Preparation time shown to clients (minutes), null when the restaurant has
+ * not set one: no made-up default, the card and the page then show none.
+ */
+export function delaiPreparation(restaurant: {
+  delaiPreparationMin: number | null;
+  delaiMoyenMinutes?: number | null;
+}): number | null {
+  return restaurant.delaiPreparationMin ?? restaurant.delaiMoyenMinutes ?? null;
+}
+
+/** The rating filter only makes sense once some restaurant has reviews. */
+export function filtreNoteUtile(restaurants: RestaurantSummary[]): boolean {
+  return restaurants.some((restaurant) => restaurant.noteMoyenne !== null);
+}
+
 export interface FiltresCatalogue {
   ouvertsSeulement: boolean;
   cuisine: TypeCuisine | null;
@@ -60,11 +76,9 @@ export function filtrerRestaurants(restaurants: RestaurantSummary[], filtres: Fi
     if (filtres.bienNotes && (restaurant.noteMoyenne === null || Number(restaurant.noteMoyenne) < NOTE_MIN)) {
       return false;
     }
-    if (
-      filtres.rapides &&
-      (restaurant.delaiPreparationMin === null || restaurant.delaiPreparationMin > DELAI_MAX_MIN)
-    ) {
-      return false;
+    if (filtres.rapides) {
+      const delai = delaiPreparation(restaurant);
+      if (delai === null || delai > DELAI_MAX_MIN) return false;
     }
     return true;
   });

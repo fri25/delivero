@@ -31,6 +31,8 @@ export interface RestaurantSummary {
    */
   prixMin: number | null;
   prixMax: number | null;
+  /** With a search (?q=): the matching dishes, empty when the restaurant itself matches. */
+  platsCorrespondants?: string[];
   /** Cover photo uploaded by the restaurant (Cloudinary), null when none. */
   imageUrl: string | null;
 }
@@ -46,7 +48,7 @@ export interface Plat {
   disponible: boolean;
 }
 
-export interface RestaurantDetail extends Omit<RestaurantSummary, 'prixMin' | 'prixMax'> {
+export interface RestaurantDetail extends Omit<RestaurantSummary, 'prixMin' | 'prixMax' | 'platsCorrespondants'> {
   plats: Plat[];
   /** Frais de livraison de la zone du restaurant (RG-08), en FCFA. */
   fraisLivraison: string;

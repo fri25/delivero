@@ -13,6 +13,7 @@ import { CategoryCarousel } from '@/components/restaurants/CategoryCarousel';
 import {
   FILTRES_VIDES,
   filtrerRestaurants,
+  filtreNoteUtile,
   filtresActifs,
   type FiltresCatalogue,
 } from '@/lib/filtres-catalogue';
@@ -109,7 +110,7 @@ export function RepasHomePage() {
 
         <CategoryCarousel activeCuisine={filtres.cuisine} onSelectCuisine={handleSelectCuisine} />
 
-        <CatalogueFilters filtres={filtres} onChange={setFiltres} />
+        <CatalogueFilters filtres={filtres} onChange={setFiltres} afficherNote={filtreNoteUtile(allRestaurants ?? [])} />
       </div>
 
       {!search && !filtresActifs(filtres) && (

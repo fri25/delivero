@@ -17,6 +17,7 @@ import { MediaFrame } from '@/components/restaurants/MediaFrame';
 import { BarrePanier } from '@/components/restaurants/BarrePanier';
 import { getRestaurantImage } from '@/data/images';
 import { formatPrixFcfa } from '@/lib/format';
+import { delaiPreparation } from '@/lib/filtres-catalogue';
 import { miniature } from '@/lib/medias';
 import { fourchetteFrais } from '@/lib/quartiers';
 import { useQuartiers } from '@/api/quartiers';
@@ -116,12 +117,12 @@ export function RestaurantPage() {
 
   const itemsIci = cartRestaurantId === restaurant.id ? cartItems : [];
   const quantiteDe = (platId: string) => itemsIci.find((item) => item.platId === platId)?.quantite ?? 0;
-  const delai = restaurant.delaiPreparationMin ?? restaurant.delaiMoyenMinutes ?? 20;
+  const delai = delaiPreparation(restaurant);
   const fourchette = fourchetteFrais(quartiers);
   const ouvert = restaurant.statutOuverture;
 
   const reperes = [
-    { terme: 'Préparation', valeur: `~${delai} min` },
+    ...(delai !== null ? [{ terme: 'Préparation', valeur: `~${delai} min` }] : []),
     {
       terme: 'Livraison',
       valeur: fourchette

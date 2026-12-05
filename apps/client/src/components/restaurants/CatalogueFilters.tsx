@@ -14,9 +14,12 @@ import {
 export function CatalogueFilters({
   filtres,
   onChange,
+  afficherNote,
 }: {
   filtres: FiltresCatalogue;
   onChange: (filtres: FiltresCatalogue) => void;
+  /** False while no restaurant has reviews: the filter would always be empty. */
+  afficherNote: boolean;
 }) {
   const basculer = <K extends keyof FiltresCatalogue>(cle: K, valeur: FiltresCatalogue[K], vide: FiltresCatalogue[K]) =>
     onChange({ ...filtres, [cle]: filtres[cle] === valeur ? vide : valeur });
@@ -26,10 +29,12 @@ export function CatalogueFilters({
       <FilterChip actif={filtres.ouvertsSeulement} onClick={() => basculer('ouvertsSeulement', true, false)}>
         Ouverts maintenant
       </FilterChip>
-      <FilterChip actif={filtres.bienNotes} onClick={() => basculer('bienNotes', true, false)}>
-        <Star className="size-3.5 fill-current" aria-hidden="true" />
-        {NOTE_MIN} et plus
-      </FilterChip>
+      {afficherNote && (
+        <FilterChip actif={filtres.bienNotes} onClick={() => basculer('bienNotes', true, false)}>
+          <Star className="size-3.5 fill-current" aria-hidden="true" />
+          {NOTE_MIN} et plus
+        </FilterChip>
+      )}
       <FilterChip actif={filtres.rapides} onClick={() => basculer('rapides', true, false)}>
         <Clock className="size-3.5" aria-hidden="true" />
         {DELAI_MAX_MIN} min max

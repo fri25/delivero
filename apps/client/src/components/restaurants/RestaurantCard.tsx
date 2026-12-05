@@ -4,6 +4,7 @@ import { MediaFrame } from '@/components/restaurants/MediaFrame';
 import { getRestaurantImage } from '@/data/images';
 import type { RestaurantSummary } from '@/api/types';
 import { formatPrixFcfa } from '@/lib/format';
+import { delaiPreparation } from '@/lib/filtres-catalogue';
 import { miniature } from '@/lib/medias';
 import { cn } from '@/lib/utils';
 
@@ -22,7 +23,7 @@ export function RestaurantCard({
 }) {
   const image = restaurant.imageUrl ? miniature(restaurant.imageUrl, 640) : getRestaurantImage(restaurant.nom);
   const ouvert = restaurant.statutOuverture;
-  const delai = restaurant.delaiPreparationMin ?? restaurant.delaiMoyenMinutes ?? 25;
+  const delai = delaiPreparation(restaurant);
   const cuisine = restaurant.typesCuisine?.length
     ? restaurant.typesCuisine.slice(0, 2).join(', ')
     : restaurant.specialiteCuisine;
@@ -80,7 +81,7 @@ export function RestaurantCard({
                 {restaurant.noteMoyenne}
               </span>
             )}
-            {ouvert && (
+            {ouvert && delai !== null && (
               <span className="inline-flex items-center gap-1">
                 <Clock className="size-3.5" aria-hidden="true" />≈ {delai} min
               </span>
@@ -89,7 +90,12 @@ export function RestaurantCard({
               <span>plat dès {formatPrixFcfa(restaurant.prixMin)}</span>
             )}
           </p>
-          {(cuisine || restaurant.description) && (
+          {restaurant.platsCorrespondants && restaurant.platsCorrespondants.length > 0 ? (
+            <p className="mt-1 line-clamp-1 text-[13px] text-foreground">
+              <span className="text-muted-foreground">Au menu : </span>
+              {restaurant.platsCorrespondants.join(', ')}
+            </p>
+          ) : (cuisine || restaurant.description) && (
             <p className="mt-1 line-clamp-1 text-[13px] text-muted-foreground">{cuisine || restaurant.description}</p>
           )}
         </div>

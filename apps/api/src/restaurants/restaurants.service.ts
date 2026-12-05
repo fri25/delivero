@@ -5,6 +5,7 @@ import { MediasService } from '../medias/medias.service';
 import { CreatePlatDto } from './dto/create-plat.dto';
 import { UpdatePlatDto } from './dto/update-plat.dto';
 import { UpdateRestaurantDto } from './dto/update-restaurant.dto';
+import { correspondanceRecherche } from './recherche-catalogue';
 
 // [DÉDUIT] "Price" filter (F-CLI-11) and "plat dès" on the cards: no price
 // level is defined per restaurant, so it is derived from the menu — price
@@ -37,9 +38,6 @@ export class RestaurantsService {
         type: TypePartenaire.restaurant,
         statutOuverture: true,
         suspendu: false,
-        ...(search
-          ? { nom: { contains: search, mode: 'insensitive' as const } }
-          : {}),
       },
       select: {
         id: true,
@@ -56,15 +54,26 @@ export class RestaurantsService {
         delaiPreparationMin: true,
         plats: {
           where: { disponible: true },
-          select: { prix: true, categorie: true },
+          select: { nom: true, description: true, prix: true, categorie: true },
         },
       },
       orderBy: { nom: 'asc' },
     });
-    return restaurants.map(({ plats, ...restaurant }) => ({
-      ...restaurant,
-      ...fourchettePrixRepas(plats),
+    const resultats = restaurants.map(({ plats, ...restaurant }) => ({
+      restaurant: {
+        ...restaurant,
+        ...fourchettePrixRepas(plats),
+      },
+      platsCorrespondants: search
+        ? correspondanceRecherche({ ...restaurant, plats }, search)
+        : [],
     }));
+    return resultats
+      .filter(({ platsCorrespondants }) => platsCorrespondants !== null)
+      .map(({ restaurant, platsCorrespondants }) => ({
+        ...restaurant,
+        platsCorrespondants,
+      }));
   }
 
   // V06 : projection en liste blanche — un `include` sans `select` renvoyait
