@@ -60,6 +60,31 @@ function preloadAccueil(): Plugin {
   }
 }
 
+// Link previews (WhatsApp, Facebook): og:url and og:image must be absolute.
+// VITE_SITE_URL is the public URL of this app (e.g. https://client.example.com,
+// set by deploy/docker-compose.yml from CLIENT_DOMAIN); without it the tags
+// are left out rather than pointing to a wrong host.
+function apercuLiens(): Plugin {
+  let siteUrl = '';
+  return {
+    name: 'chapexpress-apercu-liens',
+    configResolved(config) {
+      siteUrl = (config.env.VITE_SITE_URL ?? '').replace(/\/+$/, '');
+    },
+    transformIndexHtml() {
+      if (!siteUrl) return [];
+      const meta = (attrs: Record<string, string>): HtmlTagDescriptor => ({ tag: 'meta', attrs, injectTo: 'head' })
+      return [
+        meta({ property: 'og:url', content: `${siteUrl}/` }),
+        meta({ property: 'og:image', content: `${siteUrl}/og-image.jpg` }),
+        meta({ property: 'og:image:width', content: '1200' }),
+        meta({ property: 'og:image:height', content: '630' }),
+        meta({ property: 'og:image:alt', content: 'ChapExpress — repas, colis et courses express livrés à Natitingou' }),
+      ]
+    },
+  }
+}
+
 export default defineConfig({
   resolve: {
     alias: {
@@ -70,6 +95,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     preloadAccueil(),
+    apercuLiens(),
     VitePWA({
       registerType: 'autoUpdate',
       workbox: {

@@ -18,6 +18,7 @@ import { BarrePanier } from '@/components/restaurants/BarrePanier';
 import { getRestaurantImage } from '@/data/images';
 import { formatPrixFcfa } from '@/lib/format';
 import { delaiPreparation } from '@/lib/filtres-catalogue';
+import { titreComplet } from '@/lib/titre-page';
 import { miniature } from '@/lib/medias';
 import { fourchetteFrais } from '@/lib/quartiers';
 import { useQuartiers } from '@/api/quartiers';
@@ -48,6 +49,12 @@ export function RestaurantPage() {
   }
   const categories = [...platsParCategorie.keys()];
   const sectionActive = useSectionActive(categories.map(ancre));
+
+  // Route handle titreDynamique: the title waits for the restaurant's name.
+  const nomRestaurant = restaurant?.nom;
+  useEffect(() => {
+    document.title = titreComplet(nomRestaurant ? `${nomRestaurant} — Livraison à Natitingou` : 'Restaurant');
+  }, [nomRestaurant]);
 
   // Garde l'onglet actif visible dans la barre horizontale
   useEffect(() => {

@@ -1,18 +1,9 @@
-import { TYPES_CUISINE, type TypeCuisine } from '@delivero/config/types-cuisine';
+import { TYPES_CUISINE } from '@delivero/config/types-cuisine';
 import { Link } from 'react-router-dom';
 import { getCuisineImage } from '@/data/images';
 
-const LABELS: Record<TypeCuisine, string> = {
-  'Cuisine locale': 'Cuisine locale',
-  Grillades: 'Grillades',
-  'Fast-food': 'Fast-food',
-  Pizza: 'Pizzas',
-  'Sandwichs & chawarma': 'Chawarma',
-  'Petit-déjeuner': 'Petit-déj',
-  'Café & boissons': 'Boissons',
-  Pâtisserie: 'Pâtisserie',
-};
-
+// Cuisine types are shown under their full name everywhere (pills, home
+// circles, cards): a shorter label here read as a different category.
 /**
  * Home "what do you feel like eating" row: round photos, one per cuisine
  * type, each opening the Repas catalogue already filtered (/repas?cuisine=…).
@@ -45,7 +36,7 @@ export function CuisineCercles() {
                     />
                   )}
                 </span>
-                {LABELS[cuisine]}
+                {cuisine}
               </Link>
             </li>
           );

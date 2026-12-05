@@ -1,0 +1,3 @@
+# Internal app: nothing to index.
+User-agent: *
+Disallow: /

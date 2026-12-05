@@ -5,6 +5,7 @@ import { Header } from '@/components/layout/Header';
 import { useRealtimeCommandeUpdates } from '@/api/realtime';
 import { Skeleton } from '@/components/ui/skeleton';
 import { NetworkStatus } from '@/components/layout/NetworkStatus';
+import { TitrePage } from '@/components/layout/TitrePage';
 import { BottomNav } from '@/components/layout/BottomNav';
 import { Footer } from '@/components/layout/Footer';
 import { PanierFlottant } from '@/components/layout/PanierFlottant';
@@ -31,6 +32,7 @@ export function RootLayout() {
           className="fixed inset-x-0 top-0 z-50 h-1 animate-pulse bg-primary"
         />
       )}
+      <TitrePage />
       <Header />
       <NetworkStatus />
       <main className={cn('mx-auto w-full max-w-6xl flex-1 px-4 pt-5 md:px-6 md:pt-8 md:pb-12 lg:px-8', avecBarre ? (avecPanier ? 'pb-40' : 'pb-24') : 'pb-8')}>

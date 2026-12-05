@@ -1,17 +1,8 @@
 import { type TypeCuisine, TYPES_CUISINE } from '@delivero/config/types-cuisine';
 import { cn } from '@/lib/utils';
 
-const LABELS: Record<TypeCuisine, string> = {
-  'Cuisine locale': 'Cuisine locale',
-  Grillades: 'Grillades',
-  'Fast-food': 'Fast-food',
-  Pizza: 'Pizza',
-  'Sandwichs & chawarma': 'Sandwichs',
-  'Petit-déjeuner': 'Petit-déjeuner',
-  'Café & boissons': 'Boissons',
-  Pâtisserie: 'Pâtisserie',
-};
-
+// Cuisine types are shown under their full name everywhere (pills, home
+// circles, cards): a shorter label here read as a different category.
 /** Cuisine picker: a scrolling row of pills, the active one filled in blue. */
 export function CategoryCarousel({
   activeCuisine,
@@ -22,7 +13,7 @@ export function CategoryCarousel({
 }) {
   const options: { cle: TypeCuisine | null; label: string }[] = [
     { cle: null, label: 'Tout' },
-    ...TYPES_CUISINE.map((cuisine) => ({ cle: cuisine, label: LABELS[cuisine] })),
+    ...TYPES_CUISINE.map((cuisine) => ({ cle: cuisine, label: cuisine })),
   ];
 
   return (

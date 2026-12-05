@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   Param,
   Patch,
   Post,
@@ -21,8 +22,12 @@ import { QuartiersService } from './quartiers.service';
 export class QuartiersController {
   constructor(private readonly quartiers: QuartiersService) {}
 
+  // Short browser cache (pre-launch audit): every page asks for the list;
+  // a price change in the back-office reaches clients within a minute (the
+  // server prices the order itself in any case).
   @Public()
   @Get()
+  @Header('Cache-Control', 'public, max-age=60')
   lister() {
     return this.quartiers.listerActifs();
   }

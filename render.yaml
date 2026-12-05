@@ -99,6 +99,9 @@ services:
         value: "22"
       - key: VITE_API_URL
         sync: false
+      # Public URL of this app, for link previews (og:image, og:url).
+      - key: VITE_SITE_URL
+        sync: false
 
   - type: web
     name: chapexpress-livreur

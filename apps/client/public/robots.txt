@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /commandes
+Disallow: /compte
+Disallow: /panier
+Disallow: /suivi/
+Disallow: /paiement/
+Disallow: /colis/suivi/
+Disallow: /adresses

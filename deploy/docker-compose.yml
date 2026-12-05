@@ -99,6 +99,8 @@ services:
       args:
         APP: client
         VITE_API_URL: ${VITE_API_URL:?VITE_API_URL manquant dans deploy/.env — ex. https://api.rapiliv.com/api}
+        # Aperçus de liens WhatsApp/Facebook (og:image, og:url absolus).
+        VITE_SITE_URL: https://${CLIENT_DOMAIN:?CLIENT_DOMAIN manquant}
     restart: unless-stopped
     networks:
       - proxy

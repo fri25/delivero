@@ -16,6 +16,10 @@ const OUT_DIR = join(SRC_DIR, 'optimized');
 // plat, en carré).
 // Les photos des services Colis / Courses express (Pexels, licence libre,
 // en attendant de vraies photos ChapExpress) servent aux cartes de l'accueil.
+// poisson-braise.jpg (photo de l'accueil, Repas, Grillades) : Unsplash,
+// https://unsplash.com/photos/KlDjAojLfRk, licence Unsplash (usage commercial
+// libre, sans attribution) ; recadrée sur l'assiette. L'ancienne portait le
+// filigrane d'un site tiers.
 const HERO_SOURCES = [
   'gateau',
   'agouti',

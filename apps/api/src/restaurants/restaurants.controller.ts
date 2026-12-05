@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   Param,
   Patch,
   Post,
@@ -30,8 +31,12 @@ export class RestaurantsController {
     private readonly commandesRepasService: CommandesRepasService,
   ) {}
 
+  // Short browser cache (pre-launch audit): home and Repas both load the
+  // list. A restaurant opening or closing shows within 30 s; ordering from a
+  // closed one is refused by the server anyway.
   @Public()
   @Get()
+  @Header('Cache-Control', 'public, max-age=30')
   findAll(@Query('q') search?: string) {
     return this.restaurantsService.findAllPublic(search);
   }
