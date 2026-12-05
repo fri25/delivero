@@ -5,10 +5,10 @@ import {
   IsString,
   MinLength,
 } from 'class-validator';
+import { TelephoneBenin } from '../../common/validators/telephone-benin.decorator';
 
 export class RegisterDto {
-  @IsString()
-  @IsNotEmpty()
+  @TelephoneBenin()
   telephone!: string;
 
   @IsOptional()

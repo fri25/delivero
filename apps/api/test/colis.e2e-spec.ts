@@ -54,7 +54,7 @@ describe('Colis (e2e)', () => {
     await app.init();
     server = app.getHttpServer();
 
-    const telephone = `+229${Date.now()}`;
+    const telephone = `+22901${String(Date.now()).slice(-8)}`;
     const registerRes = await request(server)
       .post('/api/auth/register')
       .send({ telephone, motDePasse: 'motdepasse123', nom: 'Expéditeur E2E' })
@@ -120,7 +120,7 @@ describe('Colis (e2e)', () => {
         quartierLivraisonId: quartierId,
         taille: 'moyen',
         destinataireNom: 'Destinataire E2E',
-        destinataireTelephone: '+22991234567',
+        destinataireTelephone: '+2290191234567',
         adresseLivraison: 'Quartier X, Natitingou',
         pointDeRepereLivraison: 'Près du grand manguier',
         fragile: true,
@@ -211,7 +211,7 @@ describe('Colis (e2e)', () => {
         quartierLivraisonId: quartierId,
         taille: 'petit',
         destinataireNom: 'Destinataire planifié',
-        destinataireTelephone: '+22991234568',
+        destinataireTelephone: '+2290191234568',
         adresseLivraison: 'Quartier Y, Natitingou',
         pointDeRepereLivraison: 'Près du marché',
         modePaiement: 'especes',
@@ -239,7 +239,7 @@ describe('Colis (e2e)', () => {
         quartierLivraisonId: quartierId,
         taille: 'petit',
         destinataireNom: 'Destinataire concurrence',
-        destinataireTelephone: '+22991234569',
+        destinataireTelephone: '+2290191234569',
         adresseLivraison: 'Quartier Z, Natitingou',
         pointDeRepereLivraison: 'Près de la pharmacie',
         modePaiement: 'especes',
@@ -271,7 +271,7 @@ describe('Colis (e2e)', () => {
         quartierLivraisonId: quartierId,
         taille: 'petit',
         destinataireNom: 'Destinataire non attribue',
-        destinataireTelephone: '+22991234570',
+        destinataireTelephone: '+2290191234570',
         adresseLivraison: 'Quartier W, Natitingou',
         pointDeRepereLivraison: 'Près du collège',
         modePaiement: 'especes',
@@ -298,7 +298,7 @@ describe('Colis (e2e)', () => {
         quartierLivraisonId: quartierId,
         taille: 'petit',
         destinataireNom: 'Destinataire transition illégale',
-        destinataireTelephone: '+22991234571',
+        destinataireTelephone: '+2290191234571',
         adresseLivraison: 'Quartier V, Natitingou',
         pointDeRepereLivraison: 'Près de la mairie',
         modePaiement: 'especes',

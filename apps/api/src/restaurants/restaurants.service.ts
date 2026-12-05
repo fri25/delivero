@@ -6,21 +6,22 @@ import { CreatePlatDto } from './dto/create-plat.dto';
 import { UpdatePlatDto } from './dto/update-plat.dto';
 import { UpdateRestaurantDto } from './dto/update-restaurant.dto';
 
-// [DÉDUIT] "Price" filter (F-CLI-11): no price level is defined per
-// restaurant, so it is derived from the menu — average price of available
-// dishes, drinks and add-ons excluded (they would drag every menu down).
-const CATEGORIES_HORS_PRIX = /boisson|supplément|accompagnement/i;
+// [DÉDUIT] "Price" filter (F-CLI-11) and "plat dès" on the cards: no price
+// level is defined per restaurant, so it is derived from the menu — price
+// range of available dishes, drinks and add-ons excluded (a 300 F drink is
+// not a meal).
+const CATEGORIES_HORS_PRIX = /boisson|suppl[ée]ment|accompagnement/i;
 
-function prixMoyenRepas(
+export function fourchettePrixRepas(
   plats: { prix: { toString(): string }; categorie: string | null }[],
-): number | null {
+): { prixMin: number | null; prixMax: number | null } {
   const prix = plats
     .filter((plat) => !CATEGORIES_HORS_PRIX.test(plat.categorie ?? ''))
     .map((plat) => Number(plat.prix.toString()));
   if (prix.length === 0) {
-    return null;
+    return { prixMin: null, prixMax: null };
   }
-  return Math.round(prix.reduce((total, p) => total + p, 0) / prix.length);
+  return { prixMin: Math.min(...prix), prixMax: Math.max(...prix) };
 }
 
 @Injectable()
@@ -62,7 +63,7 @@ export class RestaurantsService {
     });
     return restaurants.map(({ plats, ...restaurant }) => ({
       ...restaurant,
-      prixMoyen: prixMoyenRepas(plats),
+      ...fourchettePrixRepas(plats),
     }));
   }
 

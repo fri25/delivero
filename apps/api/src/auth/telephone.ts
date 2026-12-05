@@ -23,3 +23,16 @@ export function variantesTelephone(normalise: string): string[] {
   const national = normalise.replace(/^\+229/, '');
   return [normalise, national, `00229${national}`];
 }
+
+/**
+ * International form of a number typed today: 10 digits starting with 01
+ * (the 8-digit format no longer exists since the 2024 renumbering), or null.
+ * New accounts and recipients go through this; lookups of existing accounts
+ * keep normaliserTelephoneBenin, which still accepts 8 digits.
+ */
+export function normaliserTelephoneSaisi(saisie: string): string | null {
+  const normalise = normaliserTelephoneBenin(saisie);
+  return normalise?.startsWith('+22901') && normalise.length === 14
+    ? normalise
+    : null;
+}

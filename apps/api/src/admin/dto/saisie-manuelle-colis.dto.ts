@@ -12,6 +12,7 @@ import {
   Min,
 } from 'class-validator';
 import { ModePaiement, TailleColis } from '@prisma/client';
+import { TelephoneBenin } from '../../common/validators/telephone-benin.decorator';
 
 // F-ADM-04 : mêmes champs que CreateCommandeColisDto, `adresseEnlevementId`
 // remplacé par le point de repère d'enlèvement brut (l'adresse de livraison
@@ -21,8 +22,7 @@ export class SaisieManuelleColisDto {
   @IsNotEmpty()
   clientNom!: string;
 
-  @IsString()
-  @IsNotEmpty()
+  @TelephoneBenin()
   clientTelephone!: string;
 
   @IsString()
@@ -54,8 +54,7 @@ export class SaisieManuelleColisDto {
   @IsNotEmpty()
   destinataireNom!: string;
 
-  @IsString()
-  @IsNotEmpty()
+  @TelephoneBenin()
   destinataireTelephone!: string;
 
   @IsString()

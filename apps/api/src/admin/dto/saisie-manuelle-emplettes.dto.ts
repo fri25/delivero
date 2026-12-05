@@ -15,6 +15,7 @@ import {
   ModeFinancementEmplettes,
   PreferenceRemplacement,
 } from '@prisma/client';
+import { TelephoneBenin } from '../../common/validators/telephone-benin.decorator';
 
 export class SaisieManuelleArticleDto {
   @IsString()
@@ -33,8 +34,7 @@ export class SaisieManuelleEmplettesDto {
   @IsNotEmpty()
   clientNom!: string;
 
-  @IsString()
-  @IsNotEmpty()
+  @TelephoneBenin()
   clientTelephone!: string;
 
   @IsString()

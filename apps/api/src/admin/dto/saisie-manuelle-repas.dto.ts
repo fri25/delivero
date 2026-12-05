@@ -13,6 +13,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { ModePaiement } from '@prisma/client';
+import { TelephoneBenin } from '../../common/validators/telephone-benin.decorator';
 
 export class SaisieManuelleLigneDto {
   @IsString()
@@ -37,8 +38,7 @@ export class SaisieManuelleRepasDto {
   @IsNotEmpty()
   clientNom!: string;
 
-  @IsString()
-  @IsNotEmpty()
+  @TelephoneBenin()
   clientTelephone!: string;
 
   @IsString()

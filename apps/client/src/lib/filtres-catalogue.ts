@@ -3,8 +3,9 @@ import type { RestaurantSummary } from '@/api/types';
 
 export type TranchePrix = 'economique' | 'moyen' | 'eleve';
 
-// [DÉDUIT] Price bands on the menu's average dish price (FCFA), computed by
-// the API (`prixMoyen`). No band is defined in the specs: adjust here.
+// [DÉDUIT] Price bands (FCFA). A restaurant matches a band when its price
+// range (`prixMin`–`prixMax`, computed by the API) overlaps it: it has
+// dishes around that price. No band is defined in the specs: adjust here.
 export const TRANCHES_PRIX: Record<TranchePrix, { label: string; min: number; max: number }> = {
   economique: { label: 'Moins de 1 500 F', min: 0, max: 1500 },
   moyen: { label: '1 500 – 3 000 F', min: 1501, max: 3000 },
@@ -47,7 +48,12 @@ export function filtrerRestaurants(restaurants: RestaurantSummary[], filtres: Fi
     if (filtres.cuisine && !restaurant.typesCuisine.includes(filtres.cuisine)) return false;
     if (filtres.prix) {
       const tranche = TRANCHES_PRIX[filtres.prix];
-      if (restaurant.prixMoyen === null || restaurant.prixMoyen < tranche.min || restaurant.prixMoyen > tranche.max) {
+      if (
+        restaurant.prixMin === null ||
+        restaurant.prixMax === null ||
+        restaurant.prixMax < tranche.min ||
+        restaurant.prixMin > tranche.max
+      ) {
         return false;
       }
     }

@@ -9,6 +9,7 @@ import type { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { normaliserTelephoneBenin, variantesTelephone } from './telephone';
 
 const CLIENT_ROLE_NAME = 'client';
 const SALT_ROUNDS = 12;
@@ -23,8 +24,10 @@ export class AuthService {
   ) {}
 
   async register(dto: RegisterDto) {
-    const existing = await this.prisma.user.findUnique({
-      where: { telephone: dto.telephone },
+    // dto.telephone is normalised (+229…) by the DTO; older accounts may
+    // store the same line as typed.
+    const existing = await this.prisma.user.findFirst({
+      where: { telephone: { in: variantesTelephone(dto.telephone) } },
     });
     if (existing) {
       throw new ConflictException('Ce numéro de téléphone est déjà utilisé.');
@@ -60,8 +63,17 @@ export class AuthService {
   }
 
   async login(dto: LoginDto) {
-    const user = await this.prisma.user.findUnique({
-      where: { telephone: dto.telephone },
+    // Any spelling of the number finds the account, whichever spelling it
+    // was stored with; a number that is not a Benin one is looked up as typed.
+    const normalise = normaliserTelephoneBenin(dto.telephone);
+    const user = await this.prisma.user.findFirst({
+      where: {
+        telephone: {
+          in: normalise
+            ? variantesTelephone(normalise)
+            : [dto.telephone.trim()],
+        },
+      },
       include: { role: true },
     });
 

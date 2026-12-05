@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useRegister } from '@/api/auth';
+import { AIDE_TELEPHONE, normaliserTelephone } from '@/lib/telephone';
 import { useAuthStore } from '@/stores/auth-store';
 
 export function RegisterPage() {
@@ -16,6 +17,7 @@ export function RegisterPage() {
   const [telephone, setTelephone] = useState('');
   const [email, setEmail] = useState('');
   const [motDePasse, setMotDePasse] = useState('');
+  const [telephoneInvalide, setTelephoneInvalide] = useState(false);
 
   return (
     <div className="mx-auto max-w-sm space-y-6">
@@ -31,10 +33,16 @@ export function RegisterPage() {
           className="space-y-4"
           onSubmit={(event) => {
             event.preventDefault();
+            const telephoneNormalise = normaliserTelephone(telephone);
+            if (!telephoneNormalise) {
+              setTelephoneInvalide(true);
+              document.getElementById('telephone')?.focus();
+              return;
+            }
             registerMutation.mutate(
               {
                 nom,
-                telephone,
+                telephone: telephoneNormalise,
                 motDePasse,
                 ...(email.trim() ? { email: email.trim() } : {}),
               },
@@ -58,11 +66,25 @@ export function RegisterPage() {
             <Input
               id="telephone"
               value={telephone}
-              onChange={(event) => setTelephone(event.target.value)}
-              placeholder="+22900000000"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              onChange={(event) => {
+                setTelephone(event.target.value);
+                setTelephoneInvalide(false);
+              }}
+              onBlur={() => setTelephoneInvalide(telephone.trim().length > 0 && !normaliserTelephone(telephone))}
+              placeholder="01 XX XX XX XX"
               className="rounded-xl"
+              aria-invalid={telephoneInvalide || undefined}
+              aria-describedby={telephoneInvalide ? 'telephone-aide' : undefined}
               required
             />
+            {telephoneInvalide && (
+              <p id="telephone-aide" className="text-xs font-medium text-destructive">
+                Numéro invalide : {AIDE_TELEPHONE}
+              </p>
+            )}
           </div>
 
           <div className="space-y-1.5">

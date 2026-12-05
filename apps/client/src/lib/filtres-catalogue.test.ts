@@ -12,14 +12,15 @@ const resto = (r: Partial<RestaurantSummary> & { id: string }): RestaurantSummar
   statutOuverture: true,
   typesCuisine: [],
   delaiPreparationMin: null,
-  prixMoyen: null,
+  prixMin: null,
+  prixMax: null,
   ...r,
 });
 
 const CATALOGUE = [
-  resto({ id: 'grill', typesCuisine: ['Grillades'], prixMoyen: 3500, noteMoyenne: '4.50', delaiPreparationMin: 30 }),
-  resto({ id: 'cafe', typesCuisine: ['Café & boissons'], prixMoyen: 900, noteMoyenne: '3.80', delaiPreparationMin: 12 }),
-  resto({ id: 'ferme', typesCuisine: ['Grillades'], prixMoyen: 2000, statutOuverture: false }),
+  resto({ id: 'grill', typesCuisine: ['Grillades'], prixMin: 3500, prixMax: 6000, noteMoyenne: '4.50', delaiPreparationMin: 30 }),
+  resto({ id: 'cafe', typesCuisine: ['Café & boissons'], prixMin: 500, prixMax: 900, noteMoyenne: '3.80', delaiPreparationMin: 12 }),
+  resto({ id: 'ferme', typesCuisine: ['Grillades'], prixMin: 2000, prixMax: 2500, statutOuverture: false }),
   resto({ id: 'nouveau' }),
 ];
 
@@ -35,10 +36,18 @@ describe('filtrerRestaurants', () => {
     expect(ids(filtrerRestaurants(CATALOGUE, { ...FILTRES_VIDES, cuisine: 'Grillades' }))).toEqual(['grill', 'ferme']);
   });
 
-  it('filters by price band on the average dish price', () => {
+  it('filters by price band on the menu price range', () => {
     expect(ids(filtrerRestaurants(CATALOGUE, { ...FILTRES_VIDES, prix: 'economique' }))).toEqual(['cafe']);
     expect(ids(filtrerRestaurants(CATALOGUE, { ...FILTRES_VIDES, prix: 'moyen' }))).toEqual(['ferme']);
     expect(ids(filtrerRestaurants(CATALOGUE, { ...FILTRES_VIDES, prix: 'eleve' }))).toEqual(['grill']);
+  });
+
+  it('lists a wide menu in every band it has dishes in', () => {
+    // 1 000 F crêpes and 4 500 F pizzas: found by "Moins de 1 500 F" too.
+    const gelato = [resto({ id: 'gelato', prixMin: 1000, prixMax: 4500 })];
+    for (const prix of ['economique', 'moyen', 'eleve'] as const) {
+      expect(ids(filtrerRestaurants(gelato, { ...FILTRES_VIDES, prix }))).toEqual(['gelato']);
+    }
   });
 
   it('excludes restaurants without the data a filter needs', () => {

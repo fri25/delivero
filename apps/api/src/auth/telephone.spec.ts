@@ -1,4 +1,8 @@
-import { normaliserTelephoneBenin, variantesTelephone } from './telephone';
+import {
+  normaliserTelephoneBenin,
+  normaliserTelephoneSaisi,
+  variantesTelephone,
+} from './telephone';
 
 describe('normaliserTelephoneBenin', () => {
   it('normalises the 10-digit format, with or without prefix', () => {
@@ -30,5 +34,14 @@ describe('variantesTelephone', () => {
       '0157866959',
       '002290157866959',
     ]);
+  });
+});
+
+describe('normaliserTelephoneSaisi', () => {
+  it('only accepts the 10-digit format for new numbers', () => {
+    expect(normaliserTelephoneSaisi('01 57 86 69 59')).toBe('+2290157866959');
+    expect(normaliserTelephoneSaisi('+229 0157866959')).toBe('+2290157866959');
+    expect(normaliserTelephoneSaisi('97123456')).toBeNull();
+    expect(normaliserTelephoneSaisi('123')).toBeNull();
   });
 });

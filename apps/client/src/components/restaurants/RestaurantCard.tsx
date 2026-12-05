@@ -85,8 +85,8 @@ export function RestaurantCard({
                 <Clock className="size-3.5" aria-hidden="true" />≈ {delai} min
               </span>
             )}
-            {restaurant.prixMoyen != null && (
-              <span>plat dès {formatPrixFcfa(Math.round(restaurant.prixMoyen / 50) * 50)}</span>
+            {restaurant.prixMin != null && (
+              <span>plat dès {formatPrixFcfa(restaurant.prixMin)}</span>
             )}
           </p>
           {(cuisine || restaurant.description) && (

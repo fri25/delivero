@@ -3,6 +3,7 @@ import { CommandesColisService } from '../commandes-colis/commandes-colis.servic
 import { CommandesCoursesExpressService } from '../commandes-courses-express/commandes-courses-express.service';
 import { CommandesEmplettesService } from '../commandes-emplettes/commandes-emplettes.service';
 import { CommandesRepasService } from '../commandes-repas/commandes-repas.service';
+import { variantesTelephone } from '../auth/telephone';
 import { PrismaService } from '../prisma/prisma.service';
 import { QuartiersService } from '../quartiers/quartiers.service';
 import { SaisieManuelleColisDto } from './dto/saisie-manuelle-colis.dto';
@@ -43,10 +44,17 @@ export class AdminSaisieManuelleService {
     const clientRole = await this.prisma.role.findUniqueOrThrow({
       where: { name: CLIENT_ROLE_NAME },
     });
-    const user = await this.prisma.user.upsert({
-      where: { telephone },
-      update: {},
-      create: { telephone, nom, roleId: clientRole.id },
+    // telephone is normalised (+229…) by the DTO; an existing client may be
+    // stored under another spelling of the same line.
+    const existant = await this.prisma.user.findFirst({
+      where: { telephone: { in: variantesTelephone(telephone) } },
+      select: { id: true },
+    });
+    if (existant) {
+      return existant.id;
+    }
+    const user = await this.prisma.user.create({
+      data: { telephone, nom, roleId: clientRole.id },
     });
     return user.id;
   }

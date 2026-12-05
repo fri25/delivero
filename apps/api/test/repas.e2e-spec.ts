@@ -56,7 +56,7 @@ describe('Repas (e2e)', () => {
 
   it('parcours client : inscription -> commande -> le restaurant accepte', async () => {
     const server = app.getHttpServer();
-    const telephone = `+229${Date.now()}`;
+    const telephone = `+22901${String(Date.now()).slice(-8)}`;
 
     const registerRes = await request(server)
       .post('/api/auth/register')

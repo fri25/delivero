@@ -25,8 +25,12 @@ export interface RestaurantSummary {
   /** Values from TYPES_CUISINE (@delivero/config/types-cuisine). */
   typesCuisine: string[];
   delaiPreparationMin: number | null;
-  /** Average dish price in FCFA (list only), null when no priced dish. */
-  prixMoyen: number | null;
+  /**
+   * Cheapest and dearest dish in FCFA, drinks and add-ons excluded (list
+   * only), null when no priced dish.
+   */
+  prixMin: number | null;
+  prixMax: number | null;
   /** Cover photo uploaded by the restaurant (Cloudinary), null when none. */
   imageUrl: string | null;
 }
@@ -42,7 +46,7 @@ export interface Plat {
   disponible: boolean;
 }
 
-export interface RestaurantDetail extends Omit<RestaurantSummary, 'prixMoyen'> {
+export interface RestaurantDetail extends Omit<RestaurantSummary, 'prixMin' | 'prixMax'> {
   plats: Plat[];
   /** Frais de livraison de la zone du restaurant (RG-08), en FCFA. */
   fraisLivraison: string;

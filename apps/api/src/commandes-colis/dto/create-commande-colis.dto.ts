@@ -13,6 +13,7 @@ import {
   Min,
 } from 'class-validator';
 import { ModePaiement, TailleColis } from '@prisma/client';
+import { TelephoneBenin } from '../../common/validators/telephone-benin.decorator';
 
 export class CreateCommandeColisDto {
   @IsString()
@@ -48,8 +49,7 @@ export class CreateCommandeColisDto {
   @IsNotEmpty()
   destinataireNom!: string;
 
-  @IsString()
-  @IsNotEmpty()
+  @TelephoneBenin()
   destinataireTelephone!: string;
 
   /** Street, house… — optional: neighbourhood + landmark locate the recipient. */

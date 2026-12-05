@@ -28,6 +28,7 @@ import { QuartierField } from '@/components/adresses/QuartierField';
 import { choixQuartierComplet, quartierChoisi, type ChoixQuartier } from '@/lib/quartiers';
 import { useApresCreationCommande } from '@/api/paiements';
 import { formatPrixFcfa } from '@/lib/format';
+import { AIDE_TELEPHONE, normaliserTelephone } from '@/lib/telephone';
 import type { ModePaiement, TailleColis } from '@/api/types';
 import { lireModele, type ModeleColis } from '@/lib/recommander';
 
@@ -97,9 +98,12 @@ export function ColisFormPage() {
 
   const expediteurRenseigne = Boolean(token && adresseEnlevementId);
 
+  const telephoneDestinataire = normaliserTelephone(destinataireTelephone);
+  const telephoneDestinataireInvalide = destinataireTelephone.trim().length > 0 && !telephoneDestinataire;
+
   const destinataireRenseigne =
     destinataireNom.trim().length > 0 &&
-    destinataireTelephone.trim().length > 0 &&
+    telephoneDestinataire !== null &&
     choixQuartierComplet(quartierLivraison, quartiers) &&
     pointDeRepereLivraison.trim().length > 0;
 
@@ -110,6 +114,7 @@ export function ColisFormPage() {
   if (!effectiveZoneId) manquant.push('zone de collecte');
   if (!destinataireNom.trim()) manquant.push('nom du destinataire');
   if (!destinataireTelephone.trim()) manquant.push('téléphone du destinataire');
+  else if (telephoneDestinataireInvalide) manquant.push('téléphone du destinataire valide');
   if (!choixQuartierComplet(quartierLivraison, quartiers)) manquant.push('quartier du destinataire');
   if (!pointDeRepereLivraison.trim()) manquant.push('point de repère de livraison');
   if (contreRemboursement && montantContreRembourseNombre === undefined) manquant.push('montant à encaisser');
@@ -133,7 +138,7 @@ export function ColisFormPage() {
         taille,
         nature: nature.trim() || undefined,
         destinataireNom: destinataireNom.trim(),
-        destinataireTelephone: destinataireTelephone.trim(),
+        destinataireTelephone: telephoneDestinataire ?? destinataireTelephone.trim(),
         quartierLivraisonId: quartierLivraison.quartierId,
         quartierLivraison: quartierLivraison.precision.trim() || undefined,
         adresseLivraison: adresseLivraison.trim() || undefined,
@@ -313,8 +318,15 @@ export function ColisFormPage() {
                   placeholder="01 XX XX XX XX"
                   value={destinataireTelephone}
                   onChange={(event) => setDestinataireTelephone(event.target.value)}
+                  aria-invalid={telephoneDestinataireInvalide || undefined}
+                  aria-describedby={telephoneDestinataireInvalide ? 'destinataireTelephone-aide' : undefined}
                   required
                 />
+                {telephoneDestinataireInvalide && (
+                  <p id="destinataireTelephone-aide" className="text-xs font-medium text-destructive">
+                    {AIDE_TELEPHONE}
+                  </p>
+                )}
               </div>
             </div>
 

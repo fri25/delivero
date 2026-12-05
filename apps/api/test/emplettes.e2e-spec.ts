@@ -60,7 +60,7 @@ describe('Emplettes (e2e)', () => {
     await app.init();
     server = app.getHttpServer();
 
-    const telephone = `+229${Date.now()}`;
+    const telephone = `+22901${String(Date.now()).slice(-8)}`;
     const registerRes = await request(server)
       .post('/api/auth/register')
       .send({
