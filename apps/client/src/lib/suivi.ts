@@ -122,6 +122,27 @@ export function suiviCoursesExpress(statut: StatutCoursesExpress, paiement?: Pai
   if (statut === 'litige') {
     return { ton: 'echec', titre: 'Litige en cours', message: 'Notre équipe s’en occupe et vous recontacte.', etapes, indexCourant: -1, termine: false };
   }
+  // Purchase to price: nothing is due before the client accepts the price.
+  if (statut === 'attente_prix') {
+    return {
+      ton: 'actif',
+      titre: 'Un livreur cherche le prix',
+      message: 'Il vous indique le prix de votre achat. Vous ne payez qu’après l’avoir accepté.',
+      etapes,
+      indexCourant: -1,
+      termine: false,
+    };
+  }
+  if (statut === 'prix_propose') {
+    return {
+      ton: 'paiement',
+      titre: 'Prix à valider',
+      message: 'Le livreur a trouvé le prix de votre achat. Acceptez-le pour lancer la course.',
+      etapes,
+      indexCourant: -1,
+      termine: false,
+    };
+  }
   // etape_realisee is a transient state inside en_cours (one stop done, the
   // next one starts — docs/service-courses-express.md).
   const affiche = statut === 'etape_realisee' ? 'en_cours' : statut;

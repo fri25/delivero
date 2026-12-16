@@ -775,6 +775,11 @@ model ArticleEmplette {
 // only à ce stade, voir docs/api-courses-express.md.
 
 enum StatutCoursesExpress {
+  // Course with a purchase (e.g. a meal from a restaurant outside the
+  // catalogue): a livreur prices the purchase first (attente_prix), then the
+  // client accepts the total and pays (prix_propose -> confirmee).
+  attente_prix
+  prix_propose
   confirmee
   en_cours
   etape_realisee
@@ -821,6 +826,12 @@ model CommandeCoursesExpress {
   // Emplettes.
   statut StatutCoursesExpress @default(confirmee)
   motif  String?
+
+  // Purchase made by the livreur for the client, priced by the livreur
+  // before payment (decision of 2026-12-09). montantAchat is advanced by the
+  // livreur (RG-02 plafond d'avance) and added to Commande.montantTotal.
+  avecAchat    Boolean  @default(false) @map("avec_achat")
+  montantAchat Decimal? @map("montant_achat") @db.Decimal(12, 2)
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")

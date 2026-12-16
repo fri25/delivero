@@ -17,6 +17,7 @@ import { CommandesCoursesExpressService } from './commandes-courses-express.serv
 import { CreateCommandeCoursesExpressDto } from './dto/create-commande-courses-express.dto';
 import { DeclarerLitigeCoursesExpressDto } from './dto/declarer-litige-courses-express.dto';
 import { EstimerCoursesExpressDto } from './dto/estimer-courses-express.dto';
+import { ProposerPrixAchatDto } from './dto/proposer-prix-achat.dto';
 
 @Controller('commandes/courses-express')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -100,6 +101,25 @@ export class CommandesCoursesExpressController {
     @Body() dto: DeclarerLitigeCoursesExpressDto,
   ) {
     return this.commandesCoursesExpressService.declarerLitige(user.id, id, dto);
+  }
+
+  @Patch(':id/proposer-prix')
+  @Roles('livreur')
+  proposerPrix(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') id: string,
+    @Body() dto: ProposerPrixAchatDto,
+  ) {
+    return this.commandesCoursesExpressService.proposerPrix(user.id, id, dto);
+  }
+
+  @Patch(':id/accepter-prix')
+  @Roles('client')
+  accepterPrix(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') id: string,
+  ) {
+    return this.commandesCoursesExpressService.accepterPrix(user.id, id);
   }
 
   @Patch(':id/annuler')

@@ -32,7 +32,11 @@ import { RembourserDto } from './dto/rembourser.dto';
 export const STATUTS_ANNULABLES: Record<TypeService, string[]> = {
   repas: [StatutRepas.en_attente_acceptation, StatutRepas.confirmee],
   colis: [StatutColis.confirmee],
-  courses_express: [StatutCoursesExpress.confirmee],
+  courses_express: [
+    StatutCoursesExpress.attente_prix,
+    StatutCoursesExpress.prix_propose,
+    StatutCoursesExpress.confirmee,
+  ],
   emplettes: [StatutEmplettes.confirmee],
 };
 

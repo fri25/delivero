@@ -5,9 +5,11 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
+  useAccepterPrixCoursesExpress,
   useAnnulerCommandeCoursesExpress,
   useCommandeCoursesExpress,
 } from '@/api/commandes-courses-express';
+import { useApresCreationCommande } from '@/api/paiements';
 import { PaiementStatus } from '@/components/paiement/PaiementStatus';
 import { LivreurCard } from '@/components/orders/LivreurCard';
 import { NotationCard } from '@/components/orders/NotationCard';
@@ -30,6 +32,8 @@ export function CoursesExpressOrderDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { data: commande, isPending, isError, refetch } = useCommandeCoursesExpress(id);
   const annuler = useAnnulerCommandeCoursesExpress();
+  const accepterPrix = useAccepterPrixCoursesExpress();
+  const apresAcceptation = useApresCreationCommande();
   const noter = useNoterCommande(['commande-courses-express', id]);
 
   if (isPending) {
@@ -50,6 +54,11 @@ export function CoursesExpressOrderDetailPage() {
 
   const actif = isStatutCoursesExpressActif(commande.statut);
   const realisees = commande.etapes.filter((etape) => etape.realisee).length;
+  // Purchase not priced or not accepted yet: nothing can be paid.
+  const prixEnAttente = commande.statut === 'attente_prix' || commande.statut === 'prix_propose';
+  const montantAchat = Number(commande.montantAchat ?? 0);
+  const tarifCourse = Number(commande.commande.montantTotal ?? 0) - montantAchat;
+  const annulable = prixEnAttente || commande.statut === 'confirmee';
 
   return (
     <DetailCommandeLayout
@@ -62,12 +71,51 @@ export function CoursesExpressOrderDetailPage() {
       }
       actions={
         <>
-          <PaiementStatus
-            commandeId={commande.commande.id}
-            paiement={commande.commande.paiement}
-            montantTotal={commande.commande.montantTotal}
-            commandeClose={commande.statut === 'annulee'}
-          />
+          {commande.statut === 'prix_propose' && (
+            <div className="space-y-3 rounded-lg border-[1.5px] border-primary p-4 sm:p-5">
+              <p className="font-semibold">Le livreur a trouvé le prix</p>
+              <dl className="space-y-1.5 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-muted-foreground">Achat</dt>
+                  <dd>{formatPrixFcfa(montantAchat)}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-muted-foreground">Course</dt>
+                  <dd>{formatPrixFcfa(tarifCourse)}</dd>
+                </div>
+                <div className="flex justify-between border-t border-border pt-1.5 font-semibold">
+                  <dt>Total</dt>
+                  <dd>{formatPrixFcfa(commande.commande.montantTotal ?? 0)}</dd>
+                </div>
+              </dl>
+              <Button
+                size="lg"
+                className="w-full"
+                disabled={accepterPrix.isPending || apresAcceptation.isPending}
+                onClick={() => {
+                  accepterPrix.mutate(commande.id, {
+                    onSuccess: (acceptee) =>
+                      apresAcceptation.continuer(
+                        acceptee,
+                        `/courses-express/commandes/${acceptee.id}`,
+                        'Prix accepté : le livreur lance la course.',
+                      ),
+                    onError: (error) => toast.error(error.message),
+                  });
+                }}
+              >
+                {commande.commande.paiement?.mode === 'mobile_money' ? 'Accepter et payer' : 'Accepter le prix'}
+              </Button>
+            </div>
+          )}
+          {!prixEnAttente && (
+            <PaiementStatus
+              commandeId={commande.commande.id}
+              paiement={commande.commande.paiement}
+              montantTotal={commande.commande.montantTotal}
+              commandeClose={commande.statut === 'annulee'}
+            />
+          )}
           <LivreurCard livreur={commande.commande.livreur} actif={actif} />
           {!actif && (
             <Button asChild size="lg" className="w-full">
@@ -77,7 +125,7 @@ export function CoursesExpressOrderDetailPage() {
               </Link>
             </Button>
           )}
-          {commande.statut === 'confirmee' && (
+          {annulable && (
             <Button
               variant="outline"
               className="w-full text-destructive hover:text-destructive"
@@ -89,7 +137,7 @@ export function CoursesExpressOrderDetailPage() {
                 });
               }}
             >
-              Annuler la course
+              {commande.statut === 'prix_propose' ? 'Refuser le prix et annuler' : 'Annuler la course'}
             </Button>
           )}
         </>
@@ -153,6 +201,12 @@ export function CoursesExpressOrderDetailPage() {
         )}
 
         <dl className="mt-4 space-y-1.5 border-t border-border pt-3 text-sm">
+          {montantAchat > 0 && (
+            <div className="flex justify-between text-muted-foreground">
+              <dt>Achat (prix trouvé par le livreur)</dt>
+              <dd>{formatPrixFcfa(montantAchat)}</dd>
+            </div>
+          )}
           {commande.commande.paiement && (
             <div className="flex justify-between text-muted-foreground">
               <dt>Paiement</dt>
@@ -160,7 +214,7 @@ export function CoursesExpressOrderDetailPage() {
             </div>
           )}
           <div className="flex items-baseline justify-between text-foreground">
-            <dt className="font-semibold">Total</dt>
+            <dt className="font-semibold">{commande.statut === 'attente_prix' ? 'Course (hors achat)' : 'Total'}</dt>
             <dd className="font-heading text-xl font-semibold">
               {commande.commande.montantTotal ? formatPrixFcfa(commande.commande.montantTotal) : '—'}
             </dd>

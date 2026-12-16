@@ -53,6 +53,24 @@ export function usePrendreEnChargeCoursesExpress() {
   });
 }
 
+/** Price of the purchase found by the livreur: assigns the course to him. */
+export function useProposerPrixCoursesExpress() {
+  const token = useAuthStore((state) => state.token);
+  const queryClient = useQueryClient();
+  return useMutation({
+    // Online only, like taking a course: another livreur may price it first.
+    mutationFn: ({ id, montantAchat }: { id: string; montantAchat: number }) =>
+      exigerReseau('Pas de réseau : il faut être connecté pour envoyer un prix.', () =>
+        apiFetch<CommandeCoursesExpress>(`/commandes/courses-express/${id}/proposer-prix`, {
+          method: 'PATCH',
+          body: { montantAchat },
+          token,
+        }),
+      ),
+    onSettled: () => invalidateCoursesExpress(queryClient),
+  });
+}
+
 // Goes through the offline queue (docs/pwa-offline.md).
 export function useRealiserEtape() {
   const executer = useExecuterAction();

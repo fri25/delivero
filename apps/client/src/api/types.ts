@@ -282,6 +282,8 @@ export interface CommandeEmplettes {
 // --- Service Courses express (voir docs/api-courses-express.md) ------------
 
 export type StatutCoursesExpress =
+  | 'attente_prix'
+  | 'prix_propose'
   | 'confirmee'
   | 'en_cours'
   | 'etape_realisee'
@@ -307,6 +309,10 @@ export interface CommandeCoursesExpress {
   photoUrls: string[];
   statut: StatutCoursesExpress;
   motif: string | null;
+  /** Purchase priced by the livreur before payment (e.g. off-catalogue meal). */
+  avecAchat: boolean;
+  /** Set once the livreur has priced the purchase; included in montantTotal. */
+  montantAchat: string | null;
   createdAt: string;
   updatedAt: string;
   etapes: EtapeCourseExpress[];

@@ -1,6 +1,6 @@
 import { ESPECES_ACTIF } from '@delivero/config/perimetre-v1';
 import { useMemo, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { ChevronRight, Search, Store, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -178,6 +178,25 @@ export function RepasHomePage() {
             <RestaurantCard key={restaurant.id} restaurant={restaurant} priority={index < 2} />
           ))}
         </div>
+
+        {/* Restaurant outside the catalogue: a Courses express "avec achat",
+            priced by a livreur before the client pays. */}
+        <Link
+          to="/courses-express"
+          state={{ repasHorsCatalogue: { restaurant: search } }}
+          className="carte flex min-h-16 items-center gap-3 p-4 hover:bg-secondary"
+        >
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
+            <Store className="size-5" aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-bold text-foreground">Votre restaurant n’est pas dans la liste ?</span>
+            <span className="block text-sm text-muted-foreground">
+              Un livreur va le chercher pour vous : il vous indique le prix, vous validez, puis vous payez.
+            </span>
+          </span>
+          <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+        </Link>
       </section>
     </div>
   );

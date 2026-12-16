@@ -80,21 +80,50 @@ des endpoints. Décisions prises pendant l'implémentation :
 - **Client injoignable pendant l'exécution** : traité comme incident générique (voir
   [regles-gestion.md](regles-gestion.md) RG-12).
 - **Achat impliquant une avance de fonds par le livreur** (« achat simple dans une
-  boutique précise ») : le cahier des charges ne détaille pas de mécanisme d'avance
-  spécifique à ce service, contrairement aux Emplettes. **[DÉDUIT]** : le même
-  mécanisme de plafond d'avance du portefeuille livreur s'applique probablement.
-  **[À ARBITRER]**.
+  boutique précise », repas d'un restaurant hors catalogue) : **décidé le
+  2026-12-09**, voir « Course avec achat » ci-dessous.
+
+## Course avec achat (décision du 2026-12-09)
+
+Sert notamment au **repas d'un restaurant hors catalogue** : la page Repas du
+client propose « Votre restaurant n'est pas dans la liste ? », qui ouvre le
+formulaire Courses express pré-rempli (achat chez le restaurant puis livraison)
+avec la case « Le livreur doit acheter quelque chose » cochée. Pas de mode
+hors catalogue dans le service Repas : la commande reste `courses_express`.
+
+```mermaid
+stateDiagram-v2
+    [*] --> AttentePrix : client, case achat cochée
+    AttentePrix --> PrixPropose : un livreur envoie le prix de l'achat (lui est attribuée)
+    PrixPropose --> Confirmee : le client accepte le total (achat + course)
+    PrixPropose --> Annulee : le client refuse
+    AttentePrix --> Annulee
+    Confirmee --> EnCours : paiement engagé (MM payé ou espèces), le livreur démarre
+```
+
+- **Le livreur valide avant que le client paie** : la course est proposée aux
+  livreurs de la zone dès sa création, sans paiement. Le premier qui envoie un
+  prix se la voit attribuer (atomique, 409 pour les suivants).
+- **Total = prix de l'achat + tarif de la course** (code promo éventuel appliqué
+  sur la course seule). Payé par le client à ChapExpress : Mobile Money après
+  acceptation (le délai d'expiration de 30 min court depuis l'acceptation), ou
+  espèces à la remise.
+- **Avance livreur (RG-02)** : le livreur avance l'achat ; l'envoi du prix est
+  refusé s'il dépasse son plafond d'avance. L'achat compte dans son avance en
+  cours de `prix_propose` à la fin de la course.
+- **Remboursement de l'avance au livreur quand le client a payé en Mobile
+  Money** : non outillé (même limite que les Emplettes payées par avance) —
+  aucun mouvement de portefeuille ne trace ce que ChapExpress doit au livreur.
+  En espèces, le total encaissé entre dans sa caisse comme aujourd'hui.
 
 ## Flux financier
 
 1. Le client valide un tarif estimé (distance + nombre d'arrêts) avant confirmation.
 2. Paiement selon le socle commun : Mobile Money ou espèces à la livraison/remise
    finale.
-3. **[À ARBITRER]** : si la commission implique un achat pour le compte du client
-   (montant variable, non connu à l'avance), le mécanisme d'avance et de
-   régularisation n'est pas précisé — à définir par analogie avec le service
-   Emplettes (voir [service-emplettes.md](service-emplettes.md)) ou à exclure de ce
-   cas d'usage.
+3. Achat pour le compte du client : le livreur en fixe le prix avant tout
+   paiement, le client accepte puis paie achat + course — voir « Course avec
+   achat » ci-dessus.
 4. Le montant encaissé en espèces par le livreur entre dans son rapprochement de
    caisse quotidien.
 

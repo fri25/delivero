@@ -20,6 +20,8 @@ interface CreateCommandeCoursesExpressInput {
   modePaiement: ModePaiement;
   /** F-ADM-11: checked and priced by the server. */
   codePromo?: string;
+  /** A livreur prices the purchase before the client pays. */
+  avecAchat?: boolean;
   etapes: CreateEtapeInput[];
 }
 
@@ -57,6 +59,23 @@ export function useMesCommandesCoursesExpress() {
     queryFn: () =>
       apiFetch<CommandeCoursesExpress[]>('/commandes/courses-express/mes-commandes', { token }),
     enabled: Boolean(token),
+  });
+}
+
+/** The client accepts the price found by the livreur (course avec achat). */
+export function useAccepterPrixCoursesExpress() {
+  const token = useAuthStore((state) => state.token);
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      apiFetch<CommandeCoursesExpress>(`/commandes/courses-express/${id}/accepter-prix`, {
+        method: 'PATCH',
+        token,
+      }),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['mes-commandes-courses-express'] });
+      queryClient.setQueryData(['commande-courses-express', data.id], data);
+    },
   });
 }
 

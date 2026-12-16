@@ -13,7 +13,7 @@ import type { Remboursement, Remboursements, TypeService } from './types';
 export const STATUTS_ANNULABLES: Record<TypeService, string[]> = {
   repas: ['en_attente_acceptation', 'confirmee'],
   colis: ['confirmee'],
-  courses_express: ['confirmee'],
+  courses_express: ['attente_prix', 'prix_propose', 'confirmee'],
   emplettes: ['confirmee'],
 };
 

@@ -45,6 +45,8 @@ const COMMANDE_SELECT = {
   commandeColis: { select: { id: true, statut: true } },
   commandeEmplettes: { select: { id: true, statut: true } },
   commandeCoursesExpress: { select: { id: true, statut: true } },
+  // Course with a purchase: assigned when priced, alerted once paid.
+  livreur: { select: { userId: true } },
 } satisfies Prisma.CommandeSelect;
 
 type CommandePaiement = Prisma.CommandeGetPayload<{
@@ -133,6 +135,11 @@ export class PaiementsService {
     }
     if (this.estClose(commande)) {
       throw new BadRequestException('Cette commande a été annulée.');
+    }
+    if (this.prixAValider(commande)) {
+      throw new BadRequestException(
+        'Le prix de cette course n’est pas encore validé.',
+      );
     }
     if (
       paiement.statut !== StatutPaiement.en_attente &&
@@ -435,7 +442,14 @@ export class PaiementsService {
     // Paid Colis / Course / Emplettes are takeable right away; a paid Repas
     // goes to the restaurant first (livreurs are alerted when it is ready).
     if (statut === StatutPaiement.reussi && !commande.commandeRepas) {
-      this.alertesLivreurs.courseDisponible(commande.id);
+      if (commande.livreur) {
+        this.alertesLivreurs.courseAttribuee(
+          commande.livreur.userId,
+          commande.id,
+        );
+      } else {
+        this.alertesLivreurs.courseDisponible(commande.id);
+      }
     }
     // F-RES-01: the restaurant is only alerted once the order is paid.
     if (statut === StatutPaiement.reussi && commande.commandeRepas) {
@@ -483,6 +497,15 @@ export class PaiementsService {
       commande.commandeColis ??
       commande.commandeEmplettes ??
       commande.commandeCoursesExpress
+    );
+  }
+
+  /** Course with a purchase whose price the client has not accepted yet. */
+  private prixAValider(commande: CommandePaiement): boolean {
+    const statut = commande.commandeCoursesExpress?.statut;
+    return (
+      statut === StatutCoursesExpress.attente_prix ||
+      statut === StatutCoursesExpress.prix_propose
     );
   }
 

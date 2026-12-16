@@ -40,6 +40,7 @@ import {
 } from '../paiements/paiement-engage';
 import { CreateCommandeCoursesExpressDto } from './dto/create-commande-courses-express.dto';
 import { DeclarerLitigeCoursesExpressDto } from './dto/declarer-litige-courses-express.dto';
+import { ProposerPrixAchatDto } from './dto/proposer-prix-achat.dto';
 
 const DETAIL_INCLUDE = {
   commande: {
@@ -83,6 +84,13 @@ const DISPONIBLES_INCLUDE = {
 } satisfies Prisma.CommandeCoursesExpressInclude;
 
 const ADMIN_ROLE_NAME = 'admin_dispatcher';
+
+// The client may cancel until a livreur has started (purchase not made yet).
+const STATUTS_ANNULABLES_CLIENT: StatutCoursesExpress[] = [
+  StatutCoursesExpress.attente_prix,
+  StatutCoursesExpress.prix_propose,
+  StatutCoursesExpress.confirmee,
+];
 
 @Injectable()
 export class CommandesCoursesExpressService {
@@ -202,6 +210,11 @@ export class CommandesCoursesExpressService {
             commandeId: commande.id,
             description: dto.description,
             zoneId: dto.zoneId,
+            avecAchat: dto.avecAchat ?? false,
+            // A purchase is priced by a livreur before anything is paid.
+            statut: dto.avecAchat
+              ? StatutCoursesExpress.attente_prix
+              : StatutCoursesExpress.confirmee,
             photoUrls: dto.photoUrls ?? [],
             etapes: {
               create: dto.etapes.map((etape, index) => ({
@@ -222,8 +235,9 @@ export class CommandesCoursesExpressService {
     );
 
     // Cash on delivery is engaged at once; Mobile Money waits for the
-    // payment (PaiementsService alerts the livreurs then).
-    if (dto.modePaiement === 'especes') {
+    // payment (PaiementsService alerts the livreurs then). A purchase to
+    // price is offered to the livreurs right away, whatever the payment.
+    if (dto.avecAchat || dto.modePaiement === 'especes') {
       this.alertesLivreurs.courseDisponible(commandeCoursesExpress.commandeId);
     }
     return commandeCoursesExpress;
@@ -249,10 +263,19 @@ export class CommandesCoursesExpressService {
     const livreur = await this.getLivreurByUserId(userId);
     return this.prisma.commandeCoursesExpress.findMany({
       where: {
-        statut: StatutCoursesExpress.confirmee,
-        // Unpaid Mobile Money orders are not offered to livreurs.
-        commande: { livreurId: null, paiement: PAIEMENT_ENGAGE_WHERE },
         zoneId: livreur.zoneId,
+        OR: [
+          {
+            statut: StatutCoursesExpress.confirmee,
+            // Unpaid Mobile Money orders are not offered to livreurs.
+            commande: { livreurId: null, paiement: PAIEMENT_ENGAGE_WHERE },
+          },
+          // Purchase to price: nothing is paid before the client accepts.
+          {
+            statut: StatutCoursesExpress.attente_prix,
+            commande: { livreurId: null },
+          },
+        ],
       },
       include: DISPONIBLES_INCLUDE,
       orderBy: { createdAt: 'asc' },
@@ -440,15 +463,20 @@ export class CommandesCoursesExpressService {
     return updated;
   }
 
-  // Annulation possible uniquement avant l'attribution (confirmee), conforme
-  // à la machine à états de docs/service-courses-express.md.
+  // Annulation possible uniquement avant le départ du livreur (confirmee),
+  // ou tant que le prix d'un achat n'est pas accepté — refuser le prix
+  // proposé, c'est annuler.
   async annuler(demandeur: Demandeur, id: string) {
     const commande = await this.getDetail(id);
     if (!estDemandeur(commande.commande, demandeur)) {
       throw new ForbiddenException('Cette commande ne vous appartient pas.');
     }
-    this.assertStatut(commande, StatutCoursesExpress.confirmee);
-    return this.prisma.$transaction(async (tx) => {
+    if (!STATUTS_ANNULABLES_CLIENT.includes(commande.statut)) {
+      throw new ConflictException(
+        `Transition impossible depuis le statut « ${commande.statut} ».`,
+      );
+    }
+    const updated = await this.prisma.$transaction(async (tx) => {
       await marquerARembourserSiPaye(tx, commande.commandeId);
       return tx.commandeCoursesExpress.update({
         where: { id },
@@ -456,6 +484,137 @@ export class CommandesCoursesExpressService {
         include: DETAIL_INCLUDE,
       });
     });
+    // The livreur who priced the purchase drops it from his list.
+    const livreurUserId = await this.livreurUserId(commande.commande.livreurId);
+    if (livreurUserId) {
+      this.realtime.emitToUser(livreurUserId, 'commande:statut', {
+        typeService: 'courses_express',
+        commandeId: id,
+        statut: StatutCoursesExpress.annulee,
+      });
+    }
+    return updated;
+  }
+
+  /**
+   * A livreur prices the purchase of a course "avec achat" (decision of
+   * 2026-12-09). The course is assigned to him at once: he found the price,
+   * he makes the purchase. Checked against his advance ceiling (RG-02).
+   */
+  async proposerPrix(userId: string, id: string, dto: ProposerPrixAchatDto) {
+    const livreur = await this.getLivreurByUserId(userId);
+    if (!livreur.disponible) {
+      throw new BadRequestException(
+        'Passez votre statut à disponible avant de chiffrer une course.',
+      );
+    }
+    const commande = await this.getDetail(id);
+    if (commande.statut !== StatutCoursesExpress.attente_prix) {
+      throw new ConflictException(
+        'Cette course a déjà été chiffrée ou n’est plus disponible.',
+      );
+    }
+    await this.portefeuille.verifierPlafondAvance(
+      livreur.id,
+      livreur.plafondAvance,
+      dto.montantAchat,
+    );
+
+    // Course price as set at creation (net of any promo code).
+    const tarif = Number(commande.commande.montantTotal ?? 0);
+    const total = tarif + dto.montantAchat;
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.commande.updateMany({
+        where: {
+          id: commande.commandeId,
+          // Free, or already given to him by the dispatcher (F-ADM-03).
+          OR: [{ livreurId: null }, { livreurId: livreur.id }],
+          commandeCoursesExpress: {
+            statut: StatutCoursesExpress.attente_prix,
+            zoneId: livreur.zoneId,
+          },
+        },
+        data: { livreurId: livreur.id, montantTotal: total },
+      });
+      if (count === 0) {
+        throw new ConflictException(
+          'Cette course a déjà été chiffrée ou n’est plus disponible.',
+        );
+      }
+      await tx.paiement.updateMany({
+        where: { commandeId: commande.commandeId },
+        data: { montant: total },
+      });
+      return tx.commandeCoursesExpress.update({
+        where: { id },
+        data: {
+          statut: StatutCoursesExpress.prix_propose,
+          montantAchat: dto.montantAchat,
+        },
+        include: DETAIL_INCLUDE,
+      });
+    });
+    this.notifierClient(
+      commande.commande,
+      id,
+      StatutCoursesExpress.prix_propose,
+    );
+    return updated;
+  }
+
+  /**
+   * The client accepts the priced total. Cash: the course starts at once.
+   * Mobile Money: the client pays next, and the assigned livreur is alerted
+   * once paid (PaiementsService).
+   */
+  async accepterPrix(demandeur: Demandeur, id: string) {
+    const commande = await this.getDetail(id);
+    if (!estDemandeur(commande.commande, demandeur)) {
+      throw new ForbiddenException('Cette commande ne vous appartient pas.');
+    }
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.commandeCoursesExpress.updateMany({
+        where: { id, statut: StatutCoursesExpress.prix_propose },
+        data: { statut: StatutCoursesExpress.confirmee },
+      });
+      if (count === 0) {
+        throw new ConflictException(
+          `Transition impossible depuis le statut « ${commande.statut} ».`,
+        );
+      }
+      // The 30-minute unpaid expiry counts from the acceptance, not from
+      // the request (expiration-paiements.service.ts reads createdAt).
+      await tx.paiement.updateMany({
+        where: { commandeId: commande.commandeId },
+        data: { createdAt: new Date() },
+      });
+      return tx.commandeCoursesExpress.findUniqueOrThrow({
+        where: { id },
+        include: DETAIL_INCLUDE,
+      });
+    });
+    if (commande.commande.paiement?.mode === 'especes') {
+      const livreurUserId = await this.livreurUserId(
+        commande.commande.livreurId,
+      );
+      if (livreurUserId) {
+        this.alertesLivreurs.courseAttribuee(
+          livreurUserId,
+          commande.commandeId,
+        );
+      }
+    }
+    return updated;
+  }
+
+  private async livreurUserId(livreurId: string | null) {
+    if (!livreurId) return null;
+    const livreur = await this.prisma.livreur.findUnique({
+      where: { id: livreurId },
+      select: { userId: true },
+    });
+    return livreur?.userId ?? null;
   }
 
   /** Guest tracking page (F-CLI-02); the caller has verified the link. */

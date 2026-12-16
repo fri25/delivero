@@ -45,6 +45,11 @@ const ETAPES_CLES: Record<
     },
   },
   courses_express: {
+    prix_propose: {
+      titre: 'Prix de votre course',
+      message:
+        'Le livreur a trouvé le prix de votre achat. Ouvrez la course pour accepter et payer.',
+    },
     en_cours: {
       titre: 'Course prise en charge',
       message: 'Un livreur s’occupe de votre course.',

@@ -112,10 +112,12 @@ le livreur attributaire, ni `admin_dispatcher`.
 ## Hors périmètre
 
 - **Photos/pièces jointes** (F-CLI-23 partiel) : aucun stockage S3 intégré.
-- **Avance de fonds pour achat simple** ("achat simple dans une boutique
-  précise") : mécanisme non détaillé dans le cahier des charges
-  ([DÉDUIT]/[À ARBITRER], voir service-courses-express.md) — non
-  implémenté, pas de champ montant à avancer.
+- **Avance de fonds pour achat simple** : implémentée le 2026-12-09
+  (`avecAchat`, statuts `attente_prix` / `prix_propose`, endpoints
+  `PATCH :id/proposer-prix` (livreur, `{ montantAchat }`) et
+  `PATCH :id/accepter-prix` (client) ; refuser = `PATCH :id/annuler`). Voir
+  service-courses-express.md « Course avec achat ». Le remboursement au
+  livreur de l'achat payé par Mobile Money n'est pas tracé.
 - **Validation manuelle des commissions inhabituelles** (RG-11) : seuil non
   arbitré, aucun back-office pour la traiter.
 - **Renégociation de prix en cours d'exécution** (étape supplémentaire

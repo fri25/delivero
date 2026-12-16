@@ -169,13 +169,17 @@ aucun stockage S3 intégré.)*
       (lien wa.me) à côté de l'appel, des deux côtés — décision : pas de
       messagerie intégrée en V1, `packages/config/whatsapp.ts`)*
 - [x] F-CLI-27 — Suivi de statut Courses express
+- [x] Course avec achat (décision du 2026-12-09, hors cahier des charges
+      initial) — le livreur chiffre l'achat, le client accepte puis paie
+      achat + course. Sert au repas d'un restaurant hors catalogue (lien
+      depuis la page Repas). Voir [service-courses-express.md](service-courses-express.md).
+      Remboursement au livreur de l'achat payé par Mobile Money non tracé.
 
 *(Backend + écrans client/livreur livrés le 2026-08-27, voir
 [api-courses-express.md](api-courses-express.md) et
 [service-courses-express.md](service-courses-express.md). Hors périmètre :
 validation dispatcher des commissions inhabituelles (RG-11, pas de
-back-office), avance de fonds pour achat simple ([À ARBITRER]),
-renégociation de prix/délai en cours d'exécution ([À ARBITRER]), messagerie
+back-office), renégociation de prix/délai en cours d'exécution ([À ARBITRER]), messagerie
 intégrée (un lien `tel:` en tient lieu côté livreur).)*
 
 *(4ᵉ et dernier service du phasage retenu — les 4 services ont désormais un

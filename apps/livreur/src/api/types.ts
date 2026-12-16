@@ -201,6 +201,8 @@ export interface CommandeEmplettes {
 // --- Service Courses express (voir docs/api-courses-express.md) ------------
 
 export type StatutCoursesExpress =
+  | 'attente_prix'
+  | 'prix_propose'
   | 'confirmee'
   | 'en_cours'
   | 'etape_realisee'
@@ -224,6 +226,9 @@ export interface CommandeCoursesExpress {
   photoUrls: string[];
   statut: StatutCoursesExpress;
   motif: string | null;
+  /** The livreur buys something for the client and prices it first. */
+  avecAchat: boolean;
+  montantAchat: string | null;
   createdAt: string;
   updatedAt: string;
   etapes: EtapeCourseExpress[];
@@ -235,5 +240,6 @@ export interface CommandeCoursesExpress {
     /** Guest orders (F-CLI-02): contact given at order time, client is null. */
     clientNomInvite?: string | null;
     clientTelephoneInvite?: string | null;
+    paiement?: { mode: ModePaiement; statut: string } | null;
   };
 }

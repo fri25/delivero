@@ -2,6 +2,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import {
   ModeFinancementEmplettes,
   Prisma,
+  StatutCoursesExpress,
   StatutEmplettes,
   TypeMouvementPortefeuille,
 } from '@prisma/client';
@@ -32,9 +33,28 @@ export class PortefeuilleService {
       },
       select: { montantReel: true, budgetMax: true },
     });
-    return commandesEnCours.reduce(
-      (total, c) => total + Number(c.montantReel ?? c.budgetMax),
-      0,
+    // Courses express with a purchase (decision of 2026-12-09): advanced from
+    // the moment the livreur prices it until the course is over.
+    const achatsEnCours = await this.prisma.commandeCoursesExpress.aggregate({
+      where: {
+        avecAchat: true,
+        commande: { livreurId },
+        statut: {
+          in: [
+            StatutCoursesExpress.prix_propose,
+            StatutCoursesExpress.confirmee,
+            StatutCoursesExpress.en_cours,
+            StatutCoursesExpress.etape_realisee,
+          ],
+        },
+      },
+      _sum: { montantAchat: true },
+    });
+    return (
+      commandesEnCours.reduce(
+        (total, c) => total + Number(c.montantReel ?? c.budgetMax),
+        0,
+      ) + Number(achatsEnCours._sum.montantAchat ?? 0)
     );
   }
 

@@ -1,9 +1,10 @@
 import { ESPECES_ACTIF } from '@delivero/config/perimetre-v1';
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -50,21 +51,43 @@ function nouvelleEtape(): EtapeDraft {
   return { description: '', pointDeRepere: '', adresse: '', quartier: CHOIX_QUARTIER_VIDE };
 }
 
+/** Pickup at the restaurant then delivery to the client; zone left to the form. */
+function modeleRepasHorsCatalogue(restaurant: string): ModeleCoursesExpress {
+  const nom = restaurant.trim();
+  return {
+    zoneId: '',
+    description: `Acheter un repas ${nom ? `chez « ${nom} »` : 'au restaurant'} : `,
+    etapes: [
+      { description: 'Commander et récupérer le repas', pointDeRepere: '', adresse: nom },
+      { description: 'Me livrer le repas', pointDeRepere: '', adresse: '' },
+    ],
+  };
+}
+
 export function CoursesExpressFormPage() {
   const location = useLocation();
   const preRemplir = (location.state as { preRemplir?: ModeleCoursesExpress } | null)?.preRemplir;
   // F-CLI-07 : modèle passé par « Refaire cette course ».
-  const modele = preRemplir ?? lireModele<ModeleCoursesExpress>(location.state);
+  // Meal from a restaurant outside the catalogue, sent by the Repas page.
+  const repasHorsCatalogue = (location.state as { repasHorsCatalogue?: { restaurant: string } } | null)
+    ?.repasHorsCatalogue;
+  const modele =
+    preRemplir ??
+    lireModele<ModeleCoursesExpress>(location.state) ??
+    (repasHorsCatalogue ? modeleRepasHorsCatalogue(repasHorsCatalogue.restaurant) : undefined);
   const token = useAuthStore((state) => state.token);
   const { data: zones } = useZones();
   const createCommande = useCreateCommandeCoursesExpress();
   const apresCreation = useApresCreationCommande();
 
+  const navigate = useNavigate();
   const [description, setDescription] = useState(modele?.description ?? '');
+  // Purchase priced by a livreur before payment (meal outside the catalogue).
+  const [avecAchat, setAvecAchat] = useState(Boolean(repasHorsCatalogue));
   const [photos, setPhotos] = useState<string[]>([]);
   const envoiEnCours = createCommande.isPending || apresCreation.isPending;
   const [photoEnCours, setPhotoEnCours] = useState(false);
-  const [zoneId, setZoneId] = useState<string | null>(modele?.zoneId ?? null);
+  const [zoneId, setZoneId] = useState<string | null>(modele?.zoneId || null);
   const [etapes, setEtapes] = useState<EtapeDraft[]>(
     modele?.etapes?.length
       ? modele.etapes.map((etape) => ({
@@ -124,6 +147,7 @@ export function CoursesExpressFormPage() {
       zoneId: effectiveZoneId,
       modePaiement,
       codePromo: promotion?.code,
+      avecAchat,
       etapes: etapesValides.map((etape) => ({
         description: etape.description.trim(),
         pointDeRepere: etape.pointDeRepere.trim(),
@@ -136,7 +160,14 @@ export function CoursesExpressFormPage() {
       course,
       {
         onSuccess: (commande) => {
-          apresCreation.continuer(commande, `/courses-express/commandes/${commande.id}`, 'Course envoyée !');
+          const lien = `/courses-express/commandes/${commande.id}`;
+          if (commande.avecAchat) {
+            // Nothing to pay yet: the livreur prices the purchase first.
+            toast.success('Demande envoyée : un livreur va vous indiquer le prix.');
+            navigate(lien);
+            return;
+          }
+          apresCreation.continuer(commande, lien, 'Course envoyée !');
         },
         onError: (error) => toast.error(error.message),
       },
@@ -155,6 +186,12 @@ export function CoursesExpressFormPage() {
       {preRemplir && (
         <p className="rounded-xl bg-secondary px-3 py-2 text-sm text-foreground">
           Les informations de votre ancienne course ont été reprises. Vérifiez chaque étape avant de confirmer.
+        </p>
+      )}
+      {repasHorsCatalogue && (
+        <p className="rounded-xl bg-secondary px-3 py-2 text-sm text-foreground">
+          Repas d'un restaurant hors de notre liste : indiquez les plats et les quantités, puis le quartier du
+          restaurant et le vôtre. Un livreur vous indique le prix du repas : vous ne payez qu’après l’avoir accepté.
         </p>
       )}
 
@@ -183,6 +220,20 @@ export function CoursesExpressFormPage() {
               onChange={setPhotos}
               onEnvoiChange={setPhotoEnCours}
             />
+            <label className="flex min-h-11 items-start gap-3 rounded-xl border border-border px-3 py-2.5 text-sm">
+              <Checkbox
+                className="mt-0.5"
+                checked={avecAchat}
+                onCheckedChange={(checked) => setAvecAchat(checked === true)}
+              />
+              <span>
+                <span className="font-medium">Le livreur doit acheter quelque chose</span>
+                <span className="text-muted-foreground">
+                  {' '}
+                  — un repas, un article : il vous indique le prix, vous validez, puis vous payez l’achat et la course.
+                </span>
+              </span>
+            </label>
           </FormStep>
 
           <FormStep
@@ -255,7 +306,11 @@ export function CoursesExpressFormPage() {
                 colonnes={2}
                 value={modePaiement}
                 options={[
-                  { value: 'mobile_money', label: 'Mobile Money', detail: 'Payé maintenant' },
+                  {
+                    value: 'mobile_money',
+                    label: 'Mobile Money',
+                    detail: avecAchat ? 'Payé une fois le prix accepté' : 'Payé maintenant',
+                  },
                   { value: 'especes', label: 'Espèces', detail: 'Payé à la remise' },
                 ]}
                 onChange={setModePaiement}
@@ -263,7 +318,11 @@ export function CoursesExpressFormPage() {
             ) : (
               <p className="rounded-xl bg-secondary px-3 py-2.5 text-sm">
                 <span className="font-medium">Mobile Money</span>
-                <span className="text-muted-foreground"> — vous payez à la confirmation, depuis votre téléphone.</span>
+                <span className="text-muted-foreground">
+                  {avecAchat
+                    ? ' — vous payez une fois le prix accepté, depuis votre téléphone.'
+                    : ' — vous payez à la confirmation, depuis votre téléphone.'}
+                </span>
               </p>
             )}
             <div className="mt-4">
@@ -280,10 +339,16 @@ export function CoursesExpressFormPage() {
         <SubmitBar
           titre="Votre course"
           tarif={tarif}
-          tarifLabel={apercu && apercu.montant > 0 ? `Tarif avec ${promotion?.code}` : undefined}
+          tarifLabel={
+            avecAchat
+              ? 'Course, hors prix de l’achat'
+              : apercu && apercu.montant > 0
+                ? `Tarif avec ${promotion?.code}`
+                : undefined
+          }
           manquant={manquant}
           enCours={envoiEnCours}
-          libelle="Confirmer la course"
+          libelle={avecAchat ? 'Demander le prix' : 'Confirmer la course'}
           onConfirmer={envoyer}
         />
       </div>

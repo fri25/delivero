@@ -2,10 +2,15 @@ import { ExternalLink } from 'lucide-react';
 import { CoursesExpressInfo } from './CoursesExpressInfo';
 import { EtapeRealisationRow } from './EtapeRealisationRow';
 import { LitigeCoursesExpressForm } from './LitigeCoursesExpressForm';
-import { googleMapsRouteUrl } from '@/lib/format';
+import { formatPrixFcfa, googleMapsRouteUrl } from '@/lib/format';
 import type { CommandeCoursesExpress } from '@/api/types';
 
 export function MaCourseExpressCard({ commande }: { commande: CommandeCoursesExpress }) {
+  // Course with a purchase accepted but not paid yet: do not buy anything.
+  const attentePaiement =
+    commande.statut === 'confirmee' &&
+    commande.commande.paiement?.mode === 'mobile_money' &&
+    ['en_attente', 'echoue'].includes(commande.commande.paiement.statut);
   const pointageBloque = commande.statut !== 'en_cours' && commande.statut !== 'etape_realisee';
   // Le backend n'autorise le litige que depuis en_cours (voir
   // commandes-courses-express.service.ts) — pas depuis etape_realisee, pour
@@ -24,6 +29,14 @@ export function MaCourseExpressCard({ commande }: { commande: CommandeCoursesExp
     <div className="space-y-3 p-4">
 
       <CoursesExpressInfo commande={commande} />
+
+      {commande.avecAchat && commande.montantAchat && (
+        <p className="text-sm">
+          Achat : <span className="font-semibold">{formatPrixFcfa(commande.montantAchat)}</span>
+          {commande.statut === 'prix_propose' && ' — en attente de la validation du client. N’achetez rien encore.'}
+          {attentePaiement && ' — prix accepté, en attente du paiement Mobile Money du client.'}
+        </p>
+      )}
 
       {derniereEtape && (
         <a

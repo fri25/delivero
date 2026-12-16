@@ -83,6 +83,7 @@ describe('Courses express (e2e)', () => {
 
   function creerCommande(
     etapes: { description: string; pointDeRepere: string }[],
+    options: { avecAchat?: boolean; modePaiement?: string } = {},
   ) {
     return request(server)
       .post('/api/commandes/courses-express')
@@ -90,7 +91,8 @@ describe('Courses express (e2e)', () => {
       .send({
         description: 'Retirer un colis à la poste et le déposer au bureau',
         zoneId,
-        modePaiement: 'especes',
+        modePaiement: options.modePaiement ?? 'especes',
+        avecAchat: options.avecAchat,
         etapes: etapes.map((etape) => ({ ...etape, quartierId })),
       });
   }
@@ -246,5 +248,116 @@ describe('Courses express (e2e)', () => {
       .patch(`/api/commandes/courses-express/${id}/prendre-en-charge`)
       .set('Authorization', `Bearer ${livreurToken}`)
       .expect(409);
+  });
+
+  describe('course avec achat (prix fixé par le livreur)', () => {
+    const ARRETS = [
+      { description: 'Acheter le repas', pointDeRepere: 'Maquis du carrefour' },
+      { description: 'Me livrer', pointDeRepere: 'Portail vert' },
+    ];
+
+    it('attente_prix -> prix proposé -> accepté -> course faite', async () => {
+      const createRes = await creerCommande(ARRETS, { avecAchat: true });
+      expect(createRes.status).toBe(201);
+      const commande = createRes.body as CommandeCoursesExpressBody;
+      expect(commande.statut).toBe('attente_prix');
+      const tarif = Number(commande.commande.montantTotal);
+
+      // Offered to livreurs before anything is paid; cannot be started yet.
+      const disponibles = await request(server)
+        .get('/api/commandes/courses-express/disponibles')
+        .set('Authorization', `Bearer ${livreurToken}`)
+        .expect(200);
+      expect(
+        (disponibles.body as CommandeCoursesExpressBody[]).some(
+          (c) => c.id === commande.id,
+        ),
+      ).toBe(true);
+      await request(server)
+        .patch(
+          `/api/commandes/courses-express/${commande.id}/prendre-en-charge`,
+        )
+        .set('Authorization', `Bearer ${livreurToken}`)
+        .expect(409);
+
+      // The client cannot accept before a price exists.
+      await request(server)
+        .patch(`/api/commandes/courses-express/${commande.id}/accepter-prix`)
+        .set('Authorization', `Bearer ${clientToken}`)
+        .expect(409);
+
+      const prixRes = await request(server)
+        .patch(`/api/commandes/courses-express/${commande.id}/proposer-prix`)
+        .set('Authorization', `Bearer ${livreurToken}`)
+        .send({ montantAchat: 500 })
+        .expect(200);
+      const chiffree = prixRes.body as CommandeCoursesExpressBody & {
+        montantAchat: string;
+      };
+      expect(chiffree.statut).toBe('prix_propose');
+      expect(Number(chiffree.montantAchat)).toBe(500);
+      expect(Number(chiffree.commande.montantTotal)).toBe(tarif + 500);
+
+      // Priced once: a second livreur cannot price it again.
+      const autreLivreurToken = await creerAutreLivreur(server, zoneId);
+      await request(server)
+        .patch(`/api/commandes/courses-express/${commande.id}/proposer-prix`)
+        .set('Authorization', `Bearer ${autreLivreurToken}`)
+        .send({ montantAchat: 400 })
+        .expect(409);
+
+      const accepteeRes = await request(server)
+        .patch(`/api/commandes/courses-express/${commande.id}/accepter-prix`)
+        .set('Authorization', `Bearer ${clientToken}`)
+        .expect(200);
+      expect((accepteeRes.body as CommandeCoursesExpressBody).statut).toBe(
+        'confirmee',
+      );
+
+      await request(server)
+        .patch(
+          `/api/commandes/courses-express/${commande.id}/prendre-en-charge`,
+        )
+        .set('Authorization', `Bearer ${autreLivreurToken}`)
+        .expect(409);
+      await request(server)
+        .patch(
+          `/api/commandes/courses-express/${commande.id}/prendre-en-charge`,
+        )
+        .set('Authorization', `Bearer ${livreurToken}`)
+        .expect(200);
+    });
+
+    it('le client refuse le prix : la course est annulée', async () => {
+      const createRes = await creerCommande(ARRETS, { avecAchat: true });
+      const id = (createRes.body as CommandeCoursesExpressBody).id;
+      await request(server)
+        .patch(`/api/commandes/courses-express/${id}/proposer-prix`)
+        .set('Authorization', `Bearer ${livreurToken}`)
+        .send({ montantAchat: 500 })
+        .expect(200);
+
+      const refusRes = await request(server)
+        .patch(`/api/commandes/courses-express/${id}/annuler`)
+        .set('Authorization', `Bearer ${clientToken}`)
+        .expect(200);
+      expect((refusRes.body as CommandeCoursesExpressBody).statut).toBe(
+        'annulee',
+      );
+    });
+
+    it('Mobile Money : aucun paiement avant que le prix soit accepté', async () => {
+      const createRes = await creerCommande(ARRETS, {
+        avecAchat: true,
+        modePaiement: 'mobile_money',
+      });
+      const commande = createRes.body as CommandeCoursesExpressBody & {
+        commandeId: string;
+      };
+      await request(server)
+        .post(`/api/paiements/commandes/${commande.commandeId}/initier`)
+        .set('Authorization', `Bearer ${clientToken}`)
+        .expect(400);
+    });
   });
 });

@@ -3,6 +3,7 @@ import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsBoolean,
   IsEnum,
   IsNotEmpty,
   IsOptional,
@@ -63,6 +64,14 @@ export class CreateCommandeCoursesExpressDto {
   @ValidateNested({ each: true })
   @Type(() => CreateEtapeDto)
   etapes!: CreateEtapeDto[];
+
+  /**
+   * The course includes a purchase (e.g. a meal from a restaurant outside the
+   * catalogue): a livreur prices it before the client pays.
+   */
+  @IsOptional()
+  @IsBoolean()
+  avecAchat?: boolean;
 
   /** Promo code typed by the client (F-ADM-11); checked and priced by the server. */
   @IsOptional()
