@@ -1,6 +1,7 @@
 import { Outlet, useLocation, useNavigation } from 'react-router-dom';
 import { Suspense } from 'react';
 import { Toaster } from '@/components/ui/sonner';
+import { GuideBienvenue } from '@/components/layout/GuideBienvenue';
 import { Header } from '@/components/layout/Header';
 import { useRealtimeCommandeUpdates } from '@/api/realtime';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -44,6 +45,7 @@ export function RootLayout() {
       {avecBarre && <PanierFlottant />}
       <BottomNav />
       <Toaster position="top-center" />
+      <GuideBienvenue />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom';
 import { Toaster } from '@/components/ui/sonner';
+import { GuideBienvenue } from '@/components/layout/GuideBienvenue';
 import { Header } from '@/components/layout/Header';
 import { Navigation } from '@/components/layout/Navigation';
 import { useRemboursements } from '@/api/incidents';
@@ -26,6 +27,7 @@ export function RootLayout() {
         </main>
       )}
       <Toaster position="top-center" />
+      <GuideBienvenue />
     </div>
   );
 }

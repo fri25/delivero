@@ -38,8 +38,13 @@ export function Header() {
 
         {user ? (
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-            <SonBouton />
-            <OuvertureToggle />
+            {/* Wrappers are anchors of the guided tour (lib/guide.ts); empty when hidden. */}
+            <span data-guide="son" className="flex empty:hidden">
+              <SonBouton />
+            </span>
+            <span data-guide="ouverture" className="flex empty:hidden">
+              <OuvertureToggle />
+            </span>
             <Button
               variant="ghost"
               size="icon"

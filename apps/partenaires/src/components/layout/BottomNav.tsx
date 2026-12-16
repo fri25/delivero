@@ -2,11 +2,12 @@ import { BarChart3, ClipboardList, Settings, UtensilsCrossed, type LucideIcon } 
 import { NavLink } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 
-const ONGLETS: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
-  { to: '/', label: 'Commandes', icon: ClipboardList, end: true },
-  { to: '/menu', label: 'Menu', icon: UtensilsCrossed },
-  { to: '/ventes', label: 'Ventes', icon: BarChart3 },
-  { to: '/parametres', label: 'Réglages', icon: Settings },
+// `guide`: anchor of the guided tour (GuideBienvenue, lib/guide.ts).
+const ONGLETS: { to: string; label: string; icon: LucideIcon; end?: boolean; guide: string }[] = [
+  { to: '/', label: 'Commandes', icon: ClipboardList, end: true, guide: 'nav-commandes' },
+  { to: '/menu', label: 'Menu', icon: UtensilsCrossed, guide: 'nav-menu' },
+  { to: '/ventes', label: 'Ventes', icon: BarChart3, guide: 'nav-ventes' },
+  { to: '/parametres', label: 'Réglages', icon: Settings, guide: 'nav-reglages' },
 ];
 
 /**
@@ -21,11 +22,12 @@ export function BottomNav({ aAccepter }: { aAccepter: number }) {
       className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-4">
-        {ONGLETS.map(({ to, label, icon: Icon, end }) => (
+        {ONGLETS.map(({ to, label, icon: Icon, end, guide }) => (
           <li key={to}>
             <NavLink
               to={to}
               end={end}
+              data-guide={guide}
               className={({ isActive }) =>
                 cn(
                   '-mt-px flex min-h-16 flex-col items-center justify-center gap-1 border-t-2 text-xs',

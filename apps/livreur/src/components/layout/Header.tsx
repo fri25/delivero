@@ -1,10 +1,11 @@
-import { LogOut } from 'lucide-react';
+import { CircleHelp, LogOut } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { DisponibiliteToggle } from '@/components/layout/DisponibiliteToggle';
 import { useAuthStore } from '@/stores/auth-store';
 import { desactiverPush } from '@/lib/push';
 import { useFileActionsStore } from '@/stores/file-actions-store';
+import { useGuideStore } from '@/stores/guide-store';
 
 /**
  * Brand, availability switch and sign-out. Navigation lives in the bottom
@@ -15,6 +16,7 @@ export function Header() {
   const user = useAuthStore((state) => state.user);
   const token = useAuthStore((state) => state.token);
   const logout = useAuthStore((state) => state.logout);
+  const ouvrirGuide = useGuideStore((state) => state.ouvrir);
 
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-card text-foreground">
@@ -28,7 +30,20 @@ export function Header() {
 
         {user ? (
           <div className="flex shrink-0 items-center gap-1">
-            <DisponibiliteToggle />
+            <span data-guide="disponibilite" className="flex empty:hidden">
+              <DisponibiliteToggle />
+            </span>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Revoir le guide"
+              data-guide="revoir-guide"
+              title="Revoir le guide"
+              className="size-10 text-muted-foreground hover:text-foreground"
+              onClick={ouvrirGuide}
+            >
+              <CircleHelp className="size-5" />
+            </Button>
             <Button
               variant="ghost"
               size="icon"

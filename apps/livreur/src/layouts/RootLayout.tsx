@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom';
 import { Toaster } from '@/components/ui/sonner';
+import { GuideBienvenue } from '@/components/layout/GuideBienvenue';
 import { BottomNav } from '@/components/layout/BottomNav';
 import { Header } from '@/components/layout/Header';
 import { useAuthStore } from '@/stores/auth-store';
@@ -23,6 +24,7 @@ export function RootLayout() {
       </main>
       {connecte && <BottomNav />}
       <Toaster position="top-center" />
+      <GuideBienvenue />
     </div>
   );
 }

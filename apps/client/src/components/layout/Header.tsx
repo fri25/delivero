@@ -76,16 +76,21 @@ export function Header() {
 
         <nav aria-label="Navigation principale" className="hidden flex-1 items-center gap-1 md:flex">
           {SERVICES.map((service) => (
-            <NavLink key={service.to} to={service.to} className={lienDesktop}>
+            <NavLink
+              key={service.to}
+              to={service.to}
+              className={lienDesktop}
+              data-guide={service.to === '/repas' ? 'nav-repas' : undefined}
+            >
               {service.label}
             </NavLink>
           ))}
           <span className="flex-1" aria-hidden="true" />
-          <NavLink to="/commandes" className={lienDesktop}>
+          <NavLink to="/commandes" className={lienDesktop} data-guide="nav-commandes">
             Mes commandes
           </NavLink>
           {user ? (
-            <NavLink to="/compte" className={lienDesktop}>
+            <NavLink to="/compte" className={lienDesktop} data-guide="nav-compte">
               <UserRound className="mr-1.5 size-4.5" aria-hidden="true" />
               <span className="max-w-[8rem] truncate">{user.nom.split(' ')[0]}</span>
             </NavLink>
@@ -94,7 +99,7 @@ export function Header() {
               Se connecter
             </NavLink>
           )}
-          <span className="ml-2">
+          <span className="ml-2" data-guide="nav-panier">
             <PanierLien itemCount={itemCount} sousTotal={sousTotal} />
           </span>
         </nav>

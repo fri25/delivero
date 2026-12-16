@@ -67,7 +67,9 @@ export function ServicesHubPage() {
         <span className="pointer-events-none absolute -bottom-28 -left-16 size-60 rounded-full bg-brand-navy/35" aria-hidden="true" />
 
         <div className="relative px-4 pt-4 pb-6 md:p-8 lg:p-10">
-          <QuartierSelectorDialog variante="hero" className="-ml-1" />
+          <div data-guide="quartier" className="w-fit">
+            <QuartierSelectorDialog variante="hero" className="-ml-1" />
+          </div>
           <h1 id="titre-accueil" className="mt-4 font-heading text-[30px] leading-[1.05] font-extrabold tracking-tight italic lg:text-[46px]">
             Livré chez vous,
             <br />
@@ -117,7 +119,7 @@ export function ServicesHubPage() {
 
       <ActiveOrderBanner />
 
-      <section aria-label="Nos services">
+      <section aria-label="Nos services" data-guide="services">
         <div className={cn('grid gap-3 lg:gap-4', SERVICES.length === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3')}>
           {SERVICES.map((service, index) => (
             <ServiceTuile key={service.to} {...service} priority={index === 0} />

@@ -4,12 +4,13 @@ import { estPageAvecBarre } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 import { useCartStore } from '@/stores/cart-store';
 
-const ONGLETS: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
+// `guide`: anchor of the guided tour (GuideBienvenue, lib/guide.ts).
+const ONGLETS: { to: string; label: string; icon: LucideIcon; end?: boolean; guide?: string }[] = [
   { to: '/', label: 'Accueil', icon: Home, end: true },
-  { to: '/repas', label: 'Repas', icon: UtensilsCrossed },
-  { to: '/panier', label: 'Panier', icon: ShoppingCart },
-  { to: '/commandes', label: 'Commandes', icon: History },
-  { to: '/compte', label: 'Compte', icon: UserRound },
+  { to: '/repas', label: 'Repas', icon: UtensilsCrossed, guide: 'nav-repas' },
+  { to: '/panier', label: 'Panier', icon: ShoppingCart, guide: 'nav-panier' },
+  { to: '/commandes', label: 'Commandes', icon: History, guide: 'nav-commandes' },
+  { to: '/compte', label: 'Compte', icon: UserRound, guide: 'nav-compte' },
 ];
 
 /**
@@ -28,11 +29,12 @@ export function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-30 rounded-t-[20px] border-t border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgb(11_26_51/0.08)] md:hidden"
     >
       <ul className="mx-auto grid max-w-md grid-cols-5">
-        {ONGLETS.map(({ to, label, icon: Icon, end }) => (
+        {ONGLETS.map(({ to, label, icon: Icon, end, guide }) => (
           <li key={to}>
             <NavLink
               to={to}
               end={end}
+              data-guide={guide}
               className={({ isActive }) =>
                 cn(
                   'relative flex min-h-15 flex-col items-center justify-center gap-0.5 text-[11px]',

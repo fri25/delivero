@@ -1,10 +1,11 @@
-import { CircleHelp, History, LogOut, MapPin, MessageCircle } from 'lucide-react';
+import { CircleHelp, History, LogOut, MapPin, MessageCircle, Sparkles } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { LigneCompte } from '@/components/compte/LigneCompte';
 import { Button } from '@/components/ui/button';
 import { desactiverPush } from '@/lib/push';
 import { WHATSAPP_SUPPORT } from '@/lib/support';
 import { useAuthStore } from '@/stores/auth-store';
+import { useGuideStore } from '@/stores/guide-store';
 
 /** Account tab: everything that is not ordering, gathered in one place. */
 export function ComptePage() {
@@ -12,6 +13,7 @@ export function ComptePage() {
   const user = useAuthStore((state) => state.user);
   const token = useAuthStore((state) => state.token);
   const logout = useAuthStore((state) => state.logout);
+  const ouvrirGuide = useGuideStore((state) => state.ouvrir);
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
@@ -47,6 +49,9 @@ export function ComptePage() {
             <LigneCompte to="/commandes" icon={History} label="Mes commandes" detail="Suivi et historique complet" />
             <LigneCompte to="/adresses" icon={MapPin} label="Mes adresses" detail="Domicile, bureau, points de repère" />
           </>
+        )}
+        {user && (
+          <LigneCompte onClick={ouvrirGuide} icon={Sparkles} label="Guide de démarrage" detail="Revoir la présentation de l'app" />
         )}
         <LigneCompte to="/aide" icon={CircleHelp} label="Aide & FAQ" detail="Questions fréquentes" />
         <LigneCompte href={WHATSAPP_SUPPORT} icon={MessageCircle} label="Écrire au support" detail="WhatsApp · 01 57 86 69 59" />

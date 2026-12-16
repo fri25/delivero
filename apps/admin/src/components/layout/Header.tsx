@@ -1,13 +1,15 @@
-import { LogOut, ShieldCheck } from 'lucide-react';
+import { CircleHelp, LogOut, ShieldCheck } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useAuthStore } from '@/stores/auth-store';
+import { useGuideStore } from '@/stores/guide-store';
 
 /** Brand, signed-in name and sign-out; the menu lives in Navigation. */
 export function Header() {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
+  const ouvrirGuide = useGuideStore((state) => state.ouvrir);
 
   return (
     <header className="sticky top-0 z-20 border-b border-white/10 bg-brand-navy text-white shadow-md backdrop-blur-md">
@@ -34,6 +36,16 @@ export function Header() {
                 <span className="text-xs font-semibold text-white">{user.nom}</span>
                 <span className="text-[10px] text-white/60 capitalize">{user.role}</span>
               </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Revoir le guide"
+                className="size-9 rounded-full text-white/80 hover:bg-white/10 hover:text-white transition-colors"
+                onClick={ouvrirGuide}
+                title="Revoir le guide"
+              >
+                <CircleHelp className="size-4.5" />
+              </Button>
               <Button
                 variant="ghost"
                 size="icon"

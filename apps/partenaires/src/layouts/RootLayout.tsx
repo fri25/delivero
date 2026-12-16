@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom';
 import { Toaster } from '@/components/ui/sonner';
+import { GuideBienvenue } from '@/components/layout/GuideBienvenue';
 import { BottomNav } from '@/components/layout/BottomNav';
 import { Header } from '@/components/layout/Header';
 import { useAlarmeCommandes } from '@/api/alarme';
@@ -21,6 +22,7 @@ export function RootLayout() {
       </main>
       {connecte && <BottomNav aAccepter={aAccepter} />}
       <Toaster position="top-center" />
+      <GuideBienvenue />
     </div>
   );
 }

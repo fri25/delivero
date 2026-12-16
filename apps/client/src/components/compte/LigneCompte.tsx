@@ -1,16 +1,18 @@
 import { ChevronRight, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-/** One row of the account menu: internal route (to) or external link (href). */
+/** One row of the account menu: internal route (to), external link (href) or action (onClick). */
 export function LigneCompte({
   to,
   href,
+  onClick,
   icon: Icon,
   label,
   detail,
 }: {
   to?: string;
   href?: string;
+  onClick?: () => void;
   icon: LucideIcon;
   label: string;
   detail: string;
@@ -29,7 +31,11 @@ export function LigneCompte({
 
   return (
     <li>
-      {href ? (
+      {onClick ? (
+        <button type="button" onClick={onClick} className={`${classe} w-full cursor-pointer text-left`}>
+          {contenu}
+        </button>
+      ) : href ? (
         <a href={href} target="_blank" rel="noreferrer" className={classe}>
           {contenu}
         </a>

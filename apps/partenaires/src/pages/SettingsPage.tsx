@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { TYPES_CUISINE } from '@delivero/config/types-cuisine';
-import { Camera, ImageIcon, Loader2, Store, X } from 'lucide-react';
+import { Camera, CircleHelp, ImageIcon, Loader2, Store, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,6 +11,7 @@ import { useMonRestaurant, useUpdateMonRestaurant } from '@/api/restaurant';
 import { envoyerPhoto, miniature } from '@/lib/medias';
 import { cn } from '@/lib/utils';
 import type { Restaurant } from '@/api/types';
+import { useGuideStore } from '@/stores/guide-store';
 
 function SettingsForm({ restaurant }: { restaurant: Restaurant }) {
   const updateRestaurant = useUpdateMonRestaurant();
@@ -314,6 +315,7 @@ function SettingsForm({ restaurant }: { restaurant: Restaurant }) {
 
 export function SettingsPage() {
   const { data: restaurant, isPending } = useMonRestaurant();
+  const ouvrirGuide = useGuideStore((state) => state.ouvrir);
 
   if (isPending) {
     return (
@@ -355,6 +357,10 @@ export function SettingsPage() {
           </p>
         </div>
       </div>
+
+      <Button variant="outline" className="h-12 w-full font-bold" onClick={ouvrirGuide}>
+        <CircleHelp className="size-4.5" aria-hidden="true" /> Revoir le guide de démarrage
+      </Button>
     </div>
   );
 }
