@@ -1,13 +1,17 @@
 services:
+  # DEV LOCAL UNIQUEMENT (`pnpm dev`). Ne JAMAIS lancer sur le VPS prod :
+  # le déploiement réel est dans deploy/ (réseau chapexpress-backend).
+  # Port 5433 (pas 5432) pour ne jamais entrer en conflit avec les Postgres prod.
   db:
     image: postgres:16-alpine
-    restart: unless-stopped
+    restart: "no"
+    profiles: ["dev"]
     environment:
       POSTGRES_USER: delivero
       POSTGRES_PASSWORD: delivero
       POSTGRES_DB: delivero
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - delivero_pgdata:/var/lib/postgresql/data
 

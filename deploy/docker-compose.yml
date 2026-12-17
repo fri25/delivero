@@ -98,7 +98,7 @@ services:
       dockerfile: deploy/Dockerfile.front
       args:
         APP: client
-        VITE_API_URL: ${VITE_API_URL:?VITE_API_URL manquant dans deploy/.env — ex. https://api.rapiliv.com/api}
+        VITE_API_URL: ${VITE_API_URL:?VITE_API_URL manquant dans deploy/.env — ex. https://api.chapexpress.com/api}
         # Aperçus de liens WhatsApp/Facebook (og:image, og:url absolus).
         VITE_SITE_URL: https://${CLIENT_DOMAIN:?CLIENT_DOMAIN manquant}
     restart: unless-stopped
@@ -111,14 +111,14 @@ services:
       - "traefik.http.routers.client.entrypoints=websecure"
       - "traefik.http.routers.client.tls.certresolver=letsencrypt"
       - "traefik.http.services.client.loadbalancer.server.port=80"
-      # Apex + www -> app cliente (https://rapiliv.com/... -> https://client.rapiliv.com/...).
-      # Nécessite : enregistrements A rapiliv.com et www.rapiliv.com -> IP du VPS.
-      - "traefik.http.routers.client-apex.rule=Host(`rapiliv.com`) || Host(`www.rapiliv.com`)"
+      # Apex + www -> app cliente (https://chapexpress.com/... -> https://client.chapexpress.com/...).
+      # Nécessite : enregistrements A chapexpress.com et www.chapexpress.com -> IP du VPS.
+      - "traefik.http.routers.client-apex.rule=Host(`chapexpress.com`) || Host(`www.chapexpress.com`)"
       - "traefik.http.routers.client-apex.entrypoints=websecure"
       - "traefik.http.routers.client-apex.tls.certresolver=letsencrypt"
       - "traefik.http.routers.client-apex.middlewares=redirect-to-client"
-      - "traefik.http.middlewares.redirect-to-client.redirectregex.regex=^https://(www\\.)?rapiliv\\.com/(.*)"
-      - "traefik.http.middlewares.redirect-to-client.redirectregex.replacement=https://client.rapiliv.com/$${2}"
+      - "traefik.http.middlewares.redirect-to-client.redirectregex.regex=^https://(www\\.)?chapexpress\\.com/(.*)"
+      - "traefik.http.middlewares.redirect-to-client.redirectregex.replacement=https://client.chapexpress.com/$${2}"
     logging:
       options:
         max-size: "10m"
@@ -131,7 +131,7 @@ services:
       dockerfile: deploy/Dockerfile.front
       args:
         APP: livreur
-        VITE_API_URL: ${VITE_API_URL:?VITE_API_URL manquant dans deploy/.env — ex. https://api.rapiliv.com/api}
+        VITE_API_URL: ${VITE_API_URL:?VITE_API_URL manquant dans deploy/.env — ex. https://api.chapexpress.com/api}
     restart: unless-stopped
     networks:
       - proxy
@@ -154,7 +154,7 @@ services:
       dockerfile: deploy/Dockerfile.front
       args:
         APP: partenaires
-        VITE_API_URL: ${VITE_API_URL:?VITE_API_URL manquant dans deploy/.env — ex. https://api.rapiliv.com/api}
+        VITE_API_URL: ${VITE_API_URL:?VITE_API_URL manquant dans deploy/.env — ex. https://api.chapexpress.com/api}
     restart: unless-stopped
     networks:
       - proxy
@@ -177,7 +177,7 @@ services:
       dockerfile: deploy/Dockerfile.front
       args:
         APP: admin
-        VITE_API_URL: ${VITE_API_URL:?VITE_API_URL manquant dans deploy/.env — ex. https://api.rapiliv.com/api}
+        VITE_API_URL: ${VITE_API_URL:?VITE_API_URL manquant dans deploy/.env — ex. https://api.chapexpress.com/api}
     restart: unless-stopped
     networks:
       - proxy

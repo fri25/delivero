@@ -26,7 +26,11 @@ docker compose config --quiet || { echo "ERREUR: .env incomplet (voir message ci
 
 echo "==> 2/4 Build + démarrage"
 # shellcheck disable=SC2086
-docker compose up -d --build $NO_BUILD
+if [ -n "$NO_BUILD" ]; then
+  docker compose up -d --no-build
+else
+  docker compose up -d --build
+fi
 docker compose ps
 
 echo "==> 3/4 Santé de l'API (max ~5 min, migrations incluses)"

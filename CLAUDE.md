@@ -67,7 +67,9 @@ Gestionnaire de paquets : pnpm (workspace `apps/*` + `packages/*`).
 
 ```
 pnpm install                 # installe tout le monorepo
-docker compose up -d db      # PostgreSQL local (postgres:16, voir docker-compose.yml)
+# DEV LOCAL UNIQUEMENT (`pnpm --profile dev dev`). Sur le VPS prod, le
+# déploiement réel est dans deploy/ (deploy.sh) — ne pas toucher à ce fichier.
+docker compose --profile dev up -d db      # PostgreSQL local (postgres:16, port 5433, voir docker-compose.yml)
 
 pnpm dev                      # lance db + les 5 apps en parallèle (concurrently)
 pnpm dev:client               # apps/client   (PWA client)
